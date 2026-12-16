@@ -4,7 +4,7 @@ import { useCallback, useEffect, useState, type ChangeEvent } from 'react';
 import { Download, FileText, Loader2, Paperclip, Upload } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
-type StoredFile = { name: string; created_at?: string; metadata?: { size?: number; mimetype?: string } };
+type StoredFile = { name: string; created_at?: string | null; metadata?: { size?: number; mimetype?: string } | null };
 
 const allowedTypes = new Set([
   'image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/pdf', 'text/plain',

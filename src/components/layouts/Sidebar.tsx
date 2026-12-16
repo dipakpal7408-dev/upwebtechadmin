@@ -16,7 +16,7 @@ import { Logo } from '@/components/branding/Logo';
 
 export const Sidebar: React.FC = () => {
   const pathname = usePathname();
-  const { role, user, loginAs, logout } = useAuth();
+  const { role, user, isDemoMode, loginAs, logout } = useAuth();
   const { isMobileSidebarOpen, closeMobileSidebar } = useNav();
   const [unreadCount, setUnreadCount] = useState(0);
   const loadUnreadCount = useCallback(async () => {
@@ -98,7 +98,7 @@ export const Sidebar: React.FC = () => {
       <div className="px-4 pb-4 pt-5">
         <div className="mb-2 flex items-center justify-between px-1">
           <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-slate-500">Workspace</span>
-          <span className="rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Preview</span>
+          {isDemoMode && <span className="rounded-full border border-slate-700/80 bg-slate-900 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wider text-slate-400">Preview</span>}
         </div>
         <div className="flex items-center gap-3 rounded-xl border border-sky-400/15 bg-sky-400/[0.06] p-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sky-400/10 text-sky-300">
@@ -138,7 +138,7 @@ export const Sidebar: React.FC = () => {
       </nav>
 
       <div className="border-t border-slate-800/80 p-4">
-        <div className="mb-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.05] p-3">
+        {isDemoMode && <div className="mb-3 rounded-xl border border-amber-400/15 bg-amber-400/[0.05] p-3">
           <div className="flex items-center gap-2 text-[10px] font-semibold text-amber-200">
             <Sparkles className="h-3.5 w-3.5" /> Demo role switcher
           </div>
@@ -154,7 +154,7 @@ export const Sidebar: React.FC = () => {
               </button>
             ))}
           </div>
-        </div>
+        </div>}
 
         <div className="flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3">
           <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-sm font-bold text-slate-950">

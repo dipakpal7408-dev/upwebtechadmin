@@ -10,6 +10,7 @@ interface AuthContextType {
   role: UserRole;
   isAuthenticated: boolean;
   isReady: boolean;
+  isDemoMode: boolean;
   loginAs: (role: UserRole, userEmail?: string) => void;
   logout: () => void;
 }
@@ -81,6 +82,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const loginAs = (targetRole: UserRole, userEmail?: string) => {
+    // With Supabase configured, identities come only from a verified Supabase session.
+    if (getSupabaseBrowserClient()) {
+      window.location.assign('/auth');
+      return;
+    }
     const matchedUser = store.users.find((candidate) =>
       candidate.status === 'ACTIVE' &&
       (userEmail ? candidate.email.toLowerCase() === userEmail.toLowerCase() : candidate.role === targetRole)
@@ -96,7 +102,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     sessionStorage.removeItem(SESSION_KEY);
     setUser(null);
     const supabase = getSupabaseBrowserClient();
-    if (supabase) void supabase.auth.signOut();
+    if (supabase) {
+      void supabase.auth.signOut().finally(() => window.location.assign('/auth'));
+    }
   };
 
   return (
@@ -105,6 +113,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       role: user?.role || 'CLIENT',
       isAuthenticated: !!user,
       isReady,
+      isDemoMode: !getSupabaseBrowserClient(),
       loginAs,
       logout,
     }}>
