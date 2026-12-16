@@ -6,6 +6,29 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
+function describeAuthError(err: unknown): string {
+  const code = (err as { code?: string })?.code;
+  const message = err instanceof Error ? err.message : '';
+  switch (code) {
+    case 'invalid_credentials':
+    case 'user_not_found':
+    case 'user_already_exists':
+    case 'email_exists':
+      return 'Invalid email or password.';
+    case 'email_not_confirmed':
+      return 'Please confirm your email address using the link we sent, then sign in.';
+    case 'weak_password':
+      return 'Please choose a stronger password (at least 8 characters).';
+    case 'over_email_send_rate_limit':
+    case 'over_request_rate_limit':
+      return 'Too many attempts. Please wait a few minutes and try again.';
+    case 'email_address_invalid':
+      return 'Please use a valid email address.';
+  }
+  if (message.startsWith('Your ')) return message;
+  return 'Something went wrong while signing you in. Please try again.';
+}
+
 export default function AuthPage() {
   const router = useRouter();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
@@ -61,7 +84,10 @@ export default function AuthPage() {
         const { data, error: signUpError } = await supabase.auth.signUp({
           email: email.trim(),
           password,
-          options: { data: { full_name: fullName.trim() } },
+          options: {
+            data: { full_name: fullName.trim() },
+            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+          },
         });
         if (signUpError) throw signUpError;
         if (data.session) {
@@ -74,7 +100,7 @@ export default function AuthPage() {
         }
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to authenticate. Please try again.');
+      setError(describeAuthError(err));
     } finally {
       setBusy(false);
     }

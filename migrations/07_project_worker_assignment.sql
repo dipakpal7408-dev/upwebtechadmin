@@ -10,7 +10,7 @@ RETURNS VOID
 LANGUAGE plpgsql
 SECURITY DEFINER
 SET search_path = public
-AS $
+AS $$
 DECLARE
   previous_worker_id UUID;
 BEGIN
