@@ -99,7 +99,6 @@ export default function HomePage() {
     image: 'https://upwebtech.com/logo.jpg',
     url: 'https://upwebtech.com',
     // Only publish verified organization details in structured data.
-
   };
 
   return (
@@ -858,15 +857,13 @@ export default function HomePage() {
                 </div>
               </div>
 
-              <a
-                href="https://wa.me/919876543210?text=Hi%20UP%20Web%20Tech,%20I%20would%20like%20to%20discuss%20my%20project%20estimate."
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                href="/auth"
                 className="w-full py-3 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs transition text-center shadow-lg shadow-cyan-600/20 flex items-center justify-center gap-2"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Lock This Price on WhatsApp</span>
-              </a>
+                <span>Submit Project Request</span>
+              </Link>
             </div>
           </div>
         </div>
