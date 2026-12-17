@@ -84,7 +84,7 @@ BEGIN
     WHERE c.oid = 'public.client_task_progress'::regclass
       AND COALESCE(c.reloptions, ARRAY[]::TEXT[]) @> ARRAY['security_invoker=true']
   ) OR has_function_privilege('anon', 'private.get_client_task_progress()', 'EXECUTE')
-    OR NOT has_function_privilege('authenticated', 'public.get_client_task_progress()', 'EXECUTE') THEN
+    OR NOT has_function_privilege('authenticated', 'private.get_client_task_progress()', 'EXECUTE') THEN
     RAISE EXCEPTION 'Client progress view invoker security or scoped function grants are incomplete';
   END IF;
 
