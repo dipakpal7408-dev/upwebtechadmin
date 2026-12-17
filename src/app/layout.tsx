@@ -4,11 +4,11 @@ import { AuthProvider } from '@/lib/auth/AuthContext';
 
 export const metadata: Metadata = {
   title: {
-    default: 'UP Web Tech | Business Workspace',
+    default: 'UP Web Tech | Websites, Apps & Creative Services',
     template: '%s | UP Web Tech',
   },
   description:
-    'The UP Web Tech workspace for client relationships, projects, delivery teams, tasks, invoices and business operations.',
+    'Request websites, mobile apps, YouTube thumbnails, banners, video editing and custom digital services. Track approved work in your UP Web Tech client workspace.',
   applicationName: 'UP Web Tech',
   icons: {
     icon: '/logo.jpg',

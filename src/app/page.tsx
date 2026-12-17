@@ -4,42 +4,26 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
-  UserCheck,
-  Users,
   Database,
   ArrowRight,
   Sparkles,
   Zap,
   Lock,
-  Layers,
   CheckCircle2,
   ExternalLink,
   Smartphone,
   Globe,
-  Code,
-  CreditCard,
   Gauge,
-  TrendingUp,
-  Clock,
-  MapPin,
   MessageSquare,
-  Star,
   ChevronDown,
   Menu,
   X,
-  HelpCircle,
-  FileCheck,
-  Award,
-  DollarSign,
   ShoppingCart,
   Laptop,
-  Check,
 } from 'lucide-react';
 import { Logo } from '@/components/branding/Logo';
-import { useAuth } from '@/lib/auth/AuthContext';
 
 export default function HomePage() {
-  const { loginAs } = useAuth();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
@@ -70,24 +54,24 @@ export default function HomePage() {
 
   const faqs = [
     {
-      q: 'Why do you provide live interactive staging links before launch?',
-      a: 'We believe in 100% transparency. With our Live Staging Sandboxes, you can test every button, cart journey, mobile layout, and payment gateway flow in a real environment before your website ever touches public eyes or search engines.',
+      q: 'Can I review my work before launch?',
+      a: 'For eligible website and app projects, we can share a preview at agreed milestones. Public showcase links are illustrative demos, not live customer systems.',
     },
     {
-      q: 'How does milestone payment & GST invoicing work?',
-      a: 'We work on transparent, milestone-guarded delivery. Typically, projects are structured into 50% advance to initiate architecture and UI/UX sprints, and 50% upon final client sign-off on the Live Staging Sandbox. Every invoice is 100% GST-compliant with automated input tax credit (ITC) generation.',
+      q: 'How do quotes and payments work?',
+      a: 'After reviewing your brief, we share the scope, quote, timeline, and applicable tax details directly. Online payment collection is disabled on this platform, so submitting a request never charges you.',
     },
     {
       q: 'Who owns the intellectual property and source code?',
-      a: 'You do. Upon project completion and final settlement, 100% full intellectual property (IP), source code repository access, Figma design systems, database credentials, and cloud deployment rights are transferred directly to your organization.',
+      a: 'Ownership, source files, access, and handover terms are agreed in writing for each project before work begins.',
     },
     {
-      q: 'Can this platform be self-hosted for our own agency or company operations?',
-      a: 'Yes! The UP Web Tech Business Management Platform is engineered using open-source technologies (Next.js 16, React 19, TypeScript, PostgreSQL/Supabase, SheetJS). It requires zero recurring SaaS subscription fees and can be self-hosted on your own cloud VPS or Vercel.',
+      q: 'What services can I request?',
+      a: 'You can request websites, web apps, mobile apps, e-commerce, YouTube thumbnails, banners, video editing, SEO, and custom business portals. Our team will review the brief and confirm what is in scope.',
     },
     {
-      q: 'What is your revision and post-launch maintenance policy?',
-      a: 'Every project tier includes 3 complimentary comprehensive revision cycles during the Staging QA phase. Post-launch, we provide 30 to 90 days of dedicated warranty bug fixing, security patching, and cloud monitoring.',
+      q: 'How do revisions and support work?',
+      a: 'Revision rounds, delivery dates, and any post-launch support are written into the project quote so expectations are clear before you approve the work.',
     },
   ];
 
@@ -95,9 +79,9 @@ export default function HomePage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
-    name: 'UP Web Tech - Business Management Platform & Software Engineering',
-    image: 'https://upwebtech.com/logo.jpg',
-    url: 'https://upwebtech.com',
+    name: 'UP Web Tech - Digital Services',
+    image: 'https://upwebtechadmin.vercel.app/logo.jpg',
+    url: 'https://upwebtechadmin.vercel.app',
     // Only publish verified organization details in structured data.
   };
 
@@ -115,13 +99,13 @@ export default function HomePage() {
           <div className="flex items-center gap-2 truncate">
             <span className="flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
             <span className="truncate">
-              🚀 <strong>UP Web Tech (Since 2026)</strong> — Premier Web Engineering &amp; Client Delivery Platform in Uttar Pradesh
+              🚀 <strong>UP Web Tech (Since 2026)</strong> — Digital services and project workspace for clients and creators
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-4 text-[11px] shrink-0 font-medium">
-            <span className="text-slate-400">⚡ Booking Q1/Q2 Sprints</span>
+            <span className="text-slate-400">Project enquiries open</span>
             <span className="text-slate-500">•</span>
-            <span className="text-emerald-400 font-bold">Free Live Staging Sandbox</span>
+            <span className="text-emerald-400 font-bold">Interactive demo projects</span>
           </div>
         </div>
       </div>
@@ -140,7 +124,7 @@ export default function HomePage() {
               Services
             </a>
             <a href="#staging" className="hover:text-cyan-400 transition flex items-center gap-1">
-              <span>Live Staging Labs</span>
+              <span>Demo Projects</span>
               <span className="px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-400 text-[10px] border border-cyan-500/20 font-bold">
                 TEST
               </span>
@@ -152,7 +136,7 @@ export default function HomePage() {
               Cost Estimator
             </a>
             <a href="#reviews" className="hover:text-cyan-400 transition">
-              Case Studies
+              Project Examples
             </a>
             <a href="#faq" className="hover:text-cyan-400 transition">
               FAQ
@@ -161,35 +145,7 @@ export default function HomePage() {
 
           {/* Action Portal Buttons & Hamburger Menu */}
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2">
-              <Link
-                href="/auth"
-                className="px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 text-xs font-bold transition"
-              >
-                Sign in / Register
-              </Link>
-              <Link
-                href="/admin/dashboard"
-                onClick={() => loginAs('SUPER_ADMIN')}
-                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-slate-200 hover:text-white border border-slate-800 text-xs font-bold transition shadow-sm"
-              >
-                Admin Preview
-              </Link>
-              <Link
-                href="/worker/dashboard"
-                onClick={() => loginAs('WORKER')}
-                className="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-850 text-emerald-400 hover:text-white border border-slate-800 text-xs font-bold transition shadow-sm"
-              >
-                Worker Preview
-              </Link>
-              <Link
-                href="/client/dashboard"
-                onClick={() => loginAs('CLIENT')}
-                className="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg shadow-cyan-600/25"
-              >
-                Client Preview
-              </Link>
-            </div>
+            <div className="hidden sm:flex items-center gap-2"><Link href="/auth" className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Sign in / Register</Link></div>
 
             {/* Three-Line Hamburger Side Panel Button */}
             <button
@@ -228,59 +184,6 @@ export default function HomePage() {
                 <ArrowRight className="w-4 h-4" />
               </Link>
 
-              {/* Portal Gateway Section */}
-              <div className="space-y-2">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  Switch Preview Portal
-                </div>
-                <div className="grid grid-cols-1 gap-2">
-                  <Link
-                    href="/admin/dashboard"
-                    onClick={() => {
-                      loginAs('SUPER_ADMIN');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-cyan-500/50 text-xs font-bold text-white transition"
-                  >
-                    <span className="flex items-center gap-2">
-                      <ShieldCheck className="w-4 h-4 text-cyan-400" />
-                      Admin Preview Workspace
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                  </Link>
-
-                  <Link
-                    href="/worker/dashboard"
-                    onClick={() => {
-                      loginAs('WORKER');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-xs font-bold text-white transition"
-                  >
-                    <span className="flex items-center gap-2">
-                      <UserCheck className="w-4 h-4 text-emerald-400" />
-                      Worker Preview Workspace
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                  </Link>
-
-                  <Link
-                    href="/client/dashboard"
-                    onClick={() => {
-                      loginAs('CLIENT');
-                      setIsMobileMenuOpen(false);
-                    }}
-                    className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-xs font-bold text-white transition"
-                  >
-                    <span className="flex items-center gap-2">
-                      <Users className="w-4 h-4 text-amber-400" />
-                      Client Preview Workspace
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
-                  </Link>
-                </div>
-              </div>
-
               {/* Navigation Links */}
               <div className="space-y-1.5 pt-2 border-t border-slate-800">
                 <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-2">
@@ -288,10 +191,10 @@ export default function HomePage() {
                 </div>
                 {[
                   { name: 'Services Catalog', href: '#services' },
-                  { name: 'Live Staging Sandboxes', href: '#staging' },
+                  { name: 'Demo Projects', href: '#staging' },
                   { name: '6-Stage Delivery Process', href: '#process' },
                   { name: 'Cost & Timeline Estimator', href: '#calculator' },
-                  { name: 'Client Case Studies', href: '#reviews' },
+                  { name: 'Project Examples', href: '#reviews' },
                   { name: 'Frequently Asked Questions', href: '#faq' },
                 ].map((item) => (
                   <a
@@ -342,24 +245,21 @@ export default function HomePage() {
           </h1>
 
           <p className="text-slate-300 text-sm sm:text-lg max-w-3xl mx-auto leading-relaxed">
-            The end-to-end software engineering studio for ambitious Indian businesses. From fast
-            e-commerce stores with instant Razorpay checkout to custom enterprise SaaS, transparent
-            sprint milestones, and live interactive staging sandboxes.
+            A single place to request websites, web apps, mobile apps, YouTube thumbnails, banners and video editing. Share your brief, review the scope with our team, and track approved work in your client workspace.
           </p>
 
-          <div className="mx-auto max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-left text-xs text-amber-100/90">
-            <div className="flex items-center gap-2 font-bold text-amber-300"><Lock className="h-3.5 w-3.5" /> Preview environment</div>
-            <p className="mt-1 leading-relaxed">These portal shortcuts use sample demo accounts, not secure customer login. Do not enter real customer data or passwords here. Production authentication and live database access are not enabled yet.</p>
+          <div className="mx-auto max-w-2xl rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-4 py-3 text-left text-xs text-cyan-100/90">
+            <div className="flex items-center gap-2 font-bold text-cyan-300"><Lock className="h-3.5 w-3.5" /> Platform status</div>
+            <p className="mt-1 leading-relaxed">Client accounts and project requests use secure sign-in. Admin and worker workspaces are restricted to assigned accounts. Online payment collection is intentionally disabled; submitting a request never charges you.</p>
           </div>
 
           {/* Primary Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link
-              href="/admin/dashboard"
-              onClick={() => loginAs('SUPER_ADMIN')}
+              href="/auth"
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm transition shadow-xl shadow-cyan-600/30 flex items-center justify-center gap-2 group"
             >
-              <span>Open Admin Preview</span>
+              <span>Start a Project</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
             </Link>
 
@@ -368,7 +268,7 @@ export default function HomePage() {
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700 font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm"
             >
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Test Live Staging Sandbox</span>
+              <span>Explore Demo Project</span>
             </Link>
           </div>
 
@@ -376,40 +276,35 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 pt-4 text-xs font-semibold text-slate-400">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>MSME Registered (UP, India)</span>
+              <span>Secure client sign-in</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>100% Free Self-Hostable Code</span>
+              <span>Separate role-based workspaces</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>GST Compliant Invoicing</span>
+              <span>Private project requests</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Dedicated Staging Before Launch</span>
+              <span>Online payments disabled</span>
             </div>
           </div>
 
-          {/* Live Performance Telemetry Grid */}
+          {/* Service categories instead of unverified performance claims */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8">
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-white font-mono">120+</div>
-              <div className="text-xs text-slate-400 mt-1">Platforms Deployed</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">₹4.2 Cr+</div>
-              <div className="text-xs text-slate-400 mt-1">Client Revenue Processed</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-cyan-400 font-mono">99.98%</div>
-              <div className="text-xs text-slate-400 mt-1">High-Availability Uptime</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-purple-400 font-mono">&lt;450ms</div>
-              <div className="text-xs text-slate-400 mt-1">Core Web Vitals Speed</div>
-            </div>
+            {[
+              { title: 'Build', detail: 'Websites & apps' },
+              { title: 'Design', detail: 'Thumbnails & banners' },
+              { title: 'Edit', detail: 'Short & long videos' },
+              { title: 'Deliver', detail: 'Track project progress' },
+            ].map((item) => (
+              <div key={item.title} className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                <div className="text-xl sm:text-2xl font-black text-white">{item.title}</div>
+                <div className="text-xs text-slate-400 mt-1">{item.detail}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -419,14 +314,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="text-center space-y-3 max-w-3xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
-              Zero Guesswork • 100% Real
+              Interactive sample concepts
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-white">
-              Explore Our Live Interactive Staging Sandboxes
+              Explore Interactive Demo Projects
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              Never wait until launch day to see your project. Test live responsive layouts, simulated
-              Razorpay checkout journeys, and real-time telemetry directly in your browser.
+              These sample experiences show how a finished project could look. They are demos—not live client systems, real orders, or payment gateways.
             </p>
           </div>
 
@@ -445,7 +339,7 @@ export default function HomePage() {
                     Apollo Supermarket Online Store
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Apollo Retail Mart • Noida Sector 62
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -453,8 +347,8 @@ export default function HomePage() {
                   (APOLLO20), and working Razorpay checkout simulation.
                 </p>
                 <div className="pt-2 text-xs text-emerald-400 font-semibold space-y-1">
-                  <div>✓ Razorpay UPI &amp; Cards Gateway</div>
-                  <div>✓ Express Delivery Geofence</div>
+                  <div>✓ Simulated checkout UI only</div>
+                  <div>✓ Sample delivery flow</div>
                   <div>✓ Mobile &amp; Desktop Tested</div>
                 </div>
               </div>
@@ -482,7 +376,7 @@ export default function HomePage() {
                     Nexa Fleet GPS Tracking SaaS
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Nexa Logistics Solutions • Delhi &amp; Lucknow
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -519,7 +413,7 @@ export default function HomePage() {
                     Zenith Grand Luxury Resort
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Zenith Hospitality • Varanasi &amp; Lucknow
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -556,8 +450,7 @@ export default function HomePage() {
               Engineering Solutions Tailored for Indian Scale
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              We do not build generic template sites. We engineer high-converting digital infrastructure with
-              sub-second load times and rock-solid reliability.
+              Choose the help you need—from a first business website to creator graphics and video edits. Every request is reviewed and scoped before work begins.
             </p>
           </div>
 
@@ -573,8 +466,8 @@ export default function HomePage() {
               {
                 icon: ShoppingCart,
                 title: 'High-Volume E-Commerce Stores',
-                desc: 'Fast shopping carts, instant search, WhatsApp order notifications, and verified Razorpay & Cashfree UPI integration.',
-                tech: ['Razorpay', 'Cashfree', 'WhatsApp API', 'Inventory Sync'],
+                desc: 'Product catalogues, shopping carts, order workflows, and mobile-friendly storefronts. Payment setup is scoped separately and is not enabled on this platform.',
+                tech: ['Product catalogue', 'Cart UX', 'Order flow', 'Mobile-first'],
                 color: 'text-emerald-400',
               },
               {
@@ -594,16 +487,30 @@ export default function HomePage() {
               {
                 icon: Gauge,
                 title: 'Technical SEO & Core Web Vitals',
-                desc: 'Guaranteed 95+ Google PageSpeed score, JSON-LD Schema markup, structured OpenGraph tags, and sub-450ms TTFB edge caching.',
-                tech: ['Schema.org', 'PageSpeed 95+', 'Edge CDN', 'Zero CLS'],
+                desc: 'Technical audits, metadata, structured data, accessible page structure, and performance improvements measured against your project goals.',
+                tech: ['Technical audit', 'Schema markup', 'Core Web Vitals', 'Accessibility'],
                 color: 'text-rose-400',
               },
               {
                 icon: ShieldCheck,
-                title: 'GST Invoicing & Business OS',
-                desc: 'Self-hostable business management platform with automated GST calculations, client CRM, worker allocation, and Excel export.',
-                tech: ['SheetJS XLSX', 'GST Auto-calc', 'Worker Station', 'Client CRM'],
+                title: 'Business Portals & Team Workspaces',
+                desc: 'Role-based admin panels, client portals, task tracking, private project files, and operational dashboards.',
+                tech: ['Admin dashboard', 'Client portal', 'Task tracking', 'Role-based access'],
                 color: 'text-blue-400',
+              },
+              {
+                icon: Sparkles,
+                title: 'YouTube Thumbnails & Banners',
+                desc: 'Thumbnails, channel art, social banners, ad creatives, and branded graphics sized for each platform.',
+                tech: ['YouTube thumbnails', 'Channel art', 'Social banners', 'Ad creatives'],
+                color: 'text-pink-400',
+              },
+              {
+                icon: Laptop,
+                title: 'Video Editing & Reels',
+                desc: 'Shorts, Reels, explainers, product videos, subtitles, transitions, and platform-ready exports.',
+                tech: ['Shorts & Reels', 'Subtitles', 'Product videos', 'Social edits'],
+                color: 'text-orange-400',
               },
             ].map((srv, idx) => {
               const Icon = srv.icon;
@@ -676,13 +583,13 @@ export default function HomePage() {
               },
               {
                 step: '05',
-                title: 'Client Review & GST Invoicing',
-                desc: 'Comprehensive 3-cycle revision guarantee. Final milestone sign-off with official GST input-tax invoice generation.',
+                title: 'Client Review & Scope Approval',
+                desc: 'Review the agreed deliverables, share feedback, and confirm the handover terms for your project.',
               },
               {
                 step: '06',
-                title: 'Production Launch & 24/7 SLA',
-                desc: 'Zero-downtime DNS propagation, Cloudflare edge SSL setup, Google Search Console indexing, and warranty monitoring.',
+                title: 'Launch & Project Handover',
+                desc: 'For approved projects, complete the agreed deployment, hand over files and access, and document any support period.',
               },
             ].map((p, i) => (
               <div
@@ -755,7 +662,7 @@ export default function HomePage() {
                 <div className="space-y-2">
                   <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700">
                     <span className="text-xs font-semibold text-slate-200">
-                      Razorpay / Cashfree UPI Payment Gateway &amp; Auto Invoicing (+₹12,000)
+                      Payment gateway setup for a future client project (+₹12,000)
                     </span>
                     <input
                       type="checkbox"
@@ -834,26 +741,15 @@ export default function HomePage() {
                   <div className="text-3xl sm:text-4xl font-black text-white font-mono">
                     ₹{calculatedTotal.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">+ 18% GST (ITC Eligible)</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Indicative estimate; final quote after review</div>
                 </div>
 
                 <div className="space-y-2 pt-3 border-t border-slate-800 text-xs">
                   <div className="flex justify-between text-slate-400">
-                    <span>Estimated Sprint Duration:</span>
+                    <span>Estimated timeline:</span>
                     <strong className="text-white">{calculatedDuration}</strong>
                   </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Phase 1 Advance (50%):</span>
-                    <strong className="text-cyan-400 font-mono">
-                      ₹{Math.round(calculatedTotal * 0.5).toLocaleString()}
-                    </strong>
-                  </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Final on Staging Signoff (50%):</span>
-                    <strong className="text-emerald-400 font-mono">
-                      ₹{Math.round(calculatedTotal * 0.5).toLocaleString()}
-                    </strong>
-                  </div>
+                  <p className="text-[11px] leading-5 text-slate-500">This is a planning estimate, not a final quote or payment request. Scope, taxes, milestones, and terms are confirmed directly before work starts.</p>
                 </div>
               </div>
 
@@ -869,87 +765,33 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Verified Client Testimonials */}
+      {/* Transparent project examples */}
       <section id="reviews" className="py-20 px-4 sm:px-8 border-b border-slate-800/80 bg-slate-950">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="text-center space-y-3 max-w-3xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
-              Proven Outcomes
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white">
-              Trusted by Fast-Growing Indian Brands
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Read how UP Web Tech helped businesses modernize their workflows and scale digital sales.
-            </p>
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <span className="rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-400">Ways we can help</span>
+            <h2 className="text-3xl font-black text-white sm:text-4xl">From your idea to a finished deliverable</h2>
+            <p className="text-xs leading-6 text-slate-400 sm:text-sm">No invented client reviews or performance numbers. Start with a clear brief, agree on the scope, and follow progress in your workspace.</p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;UP Web Tech delivered our Apollo Supermarket web store with live Razorpay checkout in record
-                time. The live staging link allowed our team to test all 500 grocery SKUs before launch. Our online
-                orders skyrocketed by 310% in the first two months!&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Vikram Malhotra</div>
-                  <div className="text-[11px] text-slate-400">Managing Director, Apollo Retail Mart</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;The real-time fleet GPS SaaS built for Nexa Logistics handles 30+ vehicles effortlessly. The
-                sub-second WebSocket telemetry and automated reefer temperature alerts saved us thousands in potential
-                spoilage. Exceptional engineering caliber.&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Sneha Reddy</div>
-                  <div className="text-[11px] text-slate-400">Operations Head, Nexa Logistics</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;Our luxury resort suites demand elegance and seamless room reservations. The 360 preview
-                engine and instant date-picker calculators built by UP Web Tech gave us a direct booking conversion
-                rate twice our old portal.&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Rohit Khanna</div>
-                  <div className="text-[11px] text-slate-400">General Manager, Zenith Grand Hotel</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Globe className="h-8 w-8 text-cyan-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Websites & applications</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">Business websites, online stores, custom dashboards, portals, and mobile app projects.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Sparkles className="h-8 w-8 text-pink-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Creator & brand design</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">YouTube thumbnails, channel banners, social media creatives, and promotional graphics.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Laptop className="h-8 w-8 text-orange-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Video editing</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">Short-form reels, YouTube videos, explainers, subtitles, and product demonstrations.</p>
+            </article>
+          </div>
+          <div className="text-center">
+            <Link href="/auth" className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-400">Tell us what you need <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
@@ -1006,15 +848,9 @@ export default function HomePage() {
             <div className="lg:col-span-2 space-y-4">
               <Logo size="md" />
               <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-                <strong>UP Web Tech Private Digital Solutions</strong> is Uttar Pradesh&apos;s premier web
-                engineering agency. We build, host, and scale modern web platforms, e-commerce stores, and
-                custom business operating systems.
+                <strong>UP Web Tech</strong> helps clients plan and deliver websites, apps, creator graphics, and video content through a clear project workflow.
               </p>
-              <div className="space-y-1 text-[11px] text-slate-500">
-                <div>🏢 Registered Office: Tech Zone IV, Greater Noida, UP - 201306</div>
-                <div>🇮🇳 MSME Registration: UDYAM-UP-28-009412</div>
-                <div>📑 GSTIN: 09AAACU9812K1Z9 (100% Tax Compliant)</div>
-              </div>
+              <p className="max-w-sm text-xs leading-relaxed text-slate-400">Digital services and a secure project workspace for clients, creators, and businesses. Share a brief to discuss the right scope for your project.</p>
             </div>
 
             {/* Col 2: Services */}
@@ -1024,7 +860,8 @@ export default function HomePage() {
                 <li><a href="#services" className="hover:text-cyan-400 transition">Custom Web Applications</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">E-Commerce Development</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">SaaS &amp; Cloud Portals</a></li>
-                <li><a href="#services" className="hover:text-cyan-400 transition">Razorpay Payment Integration</a></li>
+                <li><a href="#services" className="hover:text-cyan-400 transition">YouTube Thumbnails &amp; Banners</a></li>
+                <li><a href="#services" className="hover:text-cyan-400 transition">Video Editing &amp; Reels</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">Core Web Vitals SEO</a></li>
               </ul>
             </div>
@@ -1033,11 +870,10 @@ export default function HomePage() {
             <div className="space-y-3">
               <div className="text-xs font-bold text-white uppercase tracking-wider">Live Staging Labs</div>
               <ul className="space-y-2 text-xs">
-                <li><Link href="/staging/apollo-retail" className="hover:text-cyan-400 transition">Apollo Supermarket Store</Link></li>
-                <li><Link href="/staging/nexa-logistics" className="hover:text-cyan-400 transition">Nexa Fleet GPS Portal</Link></li>
-                <li><Link href="/staging/zenith-hospitality" className="hover:text-cyan-400 transition">Zenith Grand Suites</Link></li>
-                <li><Link href="/client/dashboard" className="hover:text-cyan-400 transition">Client Review Portal</Link></li>
-                <li><Link href="/worker/dashboard" className="hover:text-cyan-400 transition">Worker Station</Link></li>
+                <li><Link href="/staging/apollo-retail" className="hover:text-cyan-400 transition">Sample Demo: Apollo Store</Link></li>
+                <li><Link href="/staging/nexa-logistics" className="hover:text-cyan-400 transition">Sample Demo: Nexa Fleet</Link></li>
+                <li><Link href="/staging/zenith-hospitality" className="hover:text-cyan-400 transition">Sample Demo: Zenith Suites</Link></li>
+                <li><Link href="/auth" className="hover:text-cyan-400 transition">Client Workspace Sign In</Link></li>
               </ul>
             </div>
 
@@ -1056,15 +892,15 @@ export default function HomePage() {
           {/* Bottom Legal & Security Seals */}
           <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
             <div>
-              &copy; 2026 UP Web Tech. All rights reserved. Self-hostable, open-source agency platform.
+              &copy; 2026 UP Web Tech. All rights reserved.
             </div>
 
             <div className="flex items-center gap-4 text-slate-400">
               <span className="flex items-center gap-1 text-emerald-400">
-                <ShieldCheck className="w-3.5 h-3.5" /> 256-Bit SSL Encrypted
+                <ShieldCheck className="w-3.5 h-3.5" /> Role-based workspaces
               </span>
               <span>•</span>
-              <span>Cloudflare Edge Secured</span>
+              <span>Online payments disabled</span>
               <span>•</span>
               <span>Next.js 16 Powered</span>
             </div>
