@@ -183,6 +183,16 @@ BEGIN
     RAISE EXCEPTION 'Authenticated profile helper functions are missing';
   END IF;
 
+  -- Anonymous clients must not directly invoke internal SECURITY DEFINER helpers.
+  IF has_function_privilege('anon', 'public.current_app_profile_id()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.current_app_role()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.current_user_is_project_worker(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.is_staff()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.handle_new_auth_user()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.handle_new_auth_user()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Internal SECURITY DEFINER helper functions are exposed to browser roles';
+  END IF;
+
   RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, project messaging scope, message notifications, private storage, payment lock, and privileged RPC configuration.';
 END;
 $$;
