@@ -86,7 +86,7 @@ export default function AuthPage() {
           password,
           options: {
             data: { full_name: fullName.trim() },
-            emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL ?? `${window.location.origin}/auth/callback`,
+            emailRedirectTo: `${window.location.origin}/auth/callback`,
           },
         });
         if (signUpError) throw signUpError;
