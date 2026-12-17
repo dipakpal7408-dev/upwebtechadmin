@@ -306,24 +306,19 @@ export default function HomePage() {
             </div>
           </div>
 
-          {/* Live Performance Telemetry Grid */}
+          {/* Service categories instead of unverified performance claims */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto pt-8">
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-white font-mono">120+</div>
-              <div className="text-xs text-slate-400 mt-1">Platforms Deployed</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono">₹4.2 Cr+</div>
-              <div className="text-xs text-slate-400 mt-1">Client Revenue Processed</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-cyan-400 font-mono">99.98%</div>
-              <div className="text-xs text-slate-400 mt-1">High-Availability Uptime</div>
-            </div>
-            <div className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
-              <div className="text-2xl sm:text-3xl font-black text-purple-400 font-mono">&lt;450ms</div>
-              <div className="text-xs text-slate-400 mt-1">Core Web Vitals Speed</div>
-            </div>
+            {[
+              { title: 'Build', detail: 'Websites & apps' },
+              { title: 'Design', detail: 'Thumbnails & banners' },
+              { title: 'Edit', detail: 'Short & long videos' },
+              { title: 'Deliver', detail: 'Track project progress' },
+            ].map((item) => (
+              <div key={item.title} className="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 text-center">
+                <div className="text-xl sm:text-2xl font-black text-white">{item.title}</div>
+                <div className="text-xs text-slate-400 mt-1">{item.detail}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
@@ -333,14 +328,13 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto space-y-12">
           <div className="text-center space-y-3 max-w-3xl mx-auto">
             <span className="text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 px-3 py-1 rounded-full border border-cyan-500/20">
-              Zero Guesswork • 100% Real
+              Interactive sample concepts
             </span>
             <h2 className="text-3xl sm:text-4xl font-black text-white">
-              Explore Our Live Interactive Staging Sandboxes
+              Explore Interactive Demo Projects
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              Never wait until launch day to see your project. Test live responsive layouts, simulated
-              Razorpay checkout journeys, and real-time telemetry directly in your browser.
+              These sample experiences show how a finished project could look. They are demos—not live client systems, real orders, or payment gateways.
             </p>
           </div>
 
@@ -359,7 +353,7 @@ export default function HomePage() {
                     Apollo Supermarket Online Store
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Apollo Retail Mart • Noida Sector 62
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -367,8 +361,8 @@ export default function HomePage() {
                   (APOLLO20), and working Razorpay checkout simulation.
                 </p>
                 <div className="pt-2 text-xs text-emerald-400 font-semibold space-y-1">
-                  <div>✓ Razorpay UPI &amp; Cards Gateway</div>
-                  <div>✓ Express Delivery Geofence</div>
+                  <div>✓ Simulated checkout UI only</div>
+                  <div>✓ Sample delivery flow</div>
                   <div>✓ Mobile &amp; Desktop Tested</div>
                 </div>
               </div>
@@ -396,7 +390,7 @@ export default function HomePage() {
                     Nexa Fleet GPS Tracking SaaS
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Nexa Logistics Solutions • Delhi &amp; Lucknow
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -433,7 +427,7 @@ export default function HomePage() {
                     Zenith Grand Luxury Resort
                   </h3>
                   <p className="text-xs text-slate-400 mt-1">
-                    Client: Zenith Hospitality • Varanasi &amp; Lucknow
+                    Sample demo concept • Fictional brand
                   </p>
                 </div>
                 <p className="text-xs text-slate-300 leading-relaxed">
@@ -796,87 +790,33 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Verified Client Testimonials */}
+      {/* Transparent project examples */}
       <section id="reviews" className="py-20 px-4 sm:px-8 border-b border-slate-800/80 bg-slate-950">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="text-center space-y-3 max-w-3xl mx-auto">
-            <span className="text-xs font-bold uppercase tracking-wider text-purple-400 bg-purple-500/10 px-3 py-1 rounded-full border border-purple-500/20">
-              Proven Outcomes
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-black text-white">
-              Trusted by Fast-Growing Indian Brands
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-400">
-              Read how UP Web Tech helped businesses modernize their workflows and scale digital sales.
-            </p>
+        <div className="max-w-7xl mx-auto space-y-10">
+          <div className="mx-auto max-w-3xl space-y-3 text-center">
+            <span className="rounded-full border border-purple-500/20 bg-purple-500/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-purple-400">Ways we can help</span>
+            <h2 className="text-3xl font-black text-white sm:text-4xl">From your idea to a finished deliverable</h2>
+            <p className="text-xs leading-6 text-slate-400 sm:text-sm">No invented client reviews or performance numbers. Start with a clear brief, agree on the scope, and follow progress in your workspace.</p>
           </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;UP Web Tech delivered our Apollo Supermarket web store with live Razorpay checkout in record
-                time. The live staging link allowed our team to test all 500 grocery SKUs before launch. Our online
-                orders skyrocketed by 310% in the first two months!&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Vikram Malhotra</div>
-                  <div className="text-[11px] text-slate-400">Managing Director, Apollo Retail Mart</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;The real-time fleet GPS SaaS built for Nexa Logistics handles 30+ vehicles effortlessly. The
-                sub-second WebSocket telemetry and automated reefer temperature alerts saved us thousands in potential
-                spoilage. Exceptional engineering caliber.&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Sneha Reddy</div>
-                  <div className="text-[11px] text-slate-400">Operations Head, Nexa Logistics</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
-
-            <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800 space-y-4">
-              <div className="flex items-center gap-1 text-amber-400">
-                {[...Array(5)].map((_, i) => (
-                  <Star key={i} className="w-4 h-4 fill-amber-400" />
-                ))}
-              </div>
-              <p className="text-xs text-slate-300 leading-relaxed italic">
-                &ldquo;Our luxury resort suites demand elegance and seamless room reservations. The 360 preview
-                engine and instant date-picker calculators built by UP Web Tech gave us a direct booking conversion
-                rate twice our old portal.&rdquo;
-              </p>
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-between">
-                <div>
-                  <div className="text-xs font-bold text-white">Rohit Khanna</div>
-                  <div className="text-[11px] text-slate-400">General Manager, Zenith Grand Hotel</div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold border border-emerald-500/30">
-                  Verified Client
-                </span>
-              </div>
-            </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Globe className="h-8 w-8 text-cyan-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Websites & applications</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">Business websites, online stores, custom dashboards, portals, and mobile app projects.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Sparkles className="h-8 w-8 text-pink-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Creator & brand design</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">YouTube thumbnails, channel banners, social media creatives, and promotional graphics.</p>
+            </article>
+            <article className="rounded-3xl border border-slate-800 bg-slate-900 p-6">
+              <Laptop className="h-8 w-8 text-orange-400" />
+              <h3 className="mt-4 text-lg font-bold text-white">Video editing</h3>
+              <p className="mt-2 text-xs leading-6 text-slate-400">Short-form reels, YouTube videos, explainers, subtitles, and product demonstrations.</p>
+            </article>
+          </div>
+          <div className="text-center">
+            <Link href="/auth" className="inline-flex items-center gap-2 rounded-xl bg-cyan-500 px-6 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-400">Tell us what you need <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
       </section>
