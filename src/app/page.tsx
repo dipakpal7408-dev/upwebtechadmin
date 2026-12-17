@@ -259,14 +259,12 @@ export default function HomePage() {
           </h1>
 
           <p className="text-slate-300 text-sm sm:text-lg max-w-3xl mx-auto leading-relaxed">
-            The end-to-end software engineering studio for ambitious Indian businesses. From fast
-            e-commerce stores with instant Razorpay checkout to custom enterprise SaaS, transparent
-            sprint milestones, and live interactive staging sandboxes.
+            A single place to request websites, web apps, mobile apps, YouTube thumbnails, banners and video editing. Share your brief, review the scope with our team, and track approved work in your client workspace.
           </p>
 
-          <div className="mx-auto max-w-2xl rounded-xl border border-amber-400/25 bg-amber-400/5 px-4 py-3 text-left text-xs text-amber-100/90">
-            <div className="flex items-center gap-2 font-bold text-amber-300"><Lock className="h-3.5 w-3.5" /> Preview environment</div>
-            <p className="mt-1 leading-relaxed">These portal shortcuts use sample demo accounts, not secure customer login. Do not enter real customer data or passwords here. Production authentication and live database access are not enabled yet.</p>
+          <div className="mx-auto max-w-2xl rounded-xl border border-cyan-400/20 bg-cyan-400/5 px-4 py-3 text-left text-xs text-cyan-100/90">
+            <div className="flex items-center gap-2 font-bold text-cyan-300"><Lock className="h-3.5 w-3.5" /> Platform status</div>
+            <p className="mt-1 leading-relaxed">Client accounts and project requests use secure sign-in. Admin and worker workspaces are restricted to assigned accounts. Online payment collection is intentionally disabled; submitting a request never charges you.</p>
           </div>
 
           {/* Primary Action Buttons */}
@@ -292,19 +290,19 @@ export default function HomePage() {
           <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-8 pt-4 text-xs font-semibold text-slate-400">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>MSME Registered (UP, India)</span>
+              <span>Secure client sign-in</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>100% Free Self-Hostable Code</span>
+              <span>Separate role-based workspaces</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>GST Compliant Invoicing</span>
+              <span>Private project requests</span>
             </div>
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-              <span>Dedicated Staging Before Launch</span>
+              <span>Online payments disabled</span>
             </div>
           </div>
 
@@ -472,8 +470,7 @@ export default function HomePage() {
               Engineering Solutions Tailored for Indian Scale
             </h2>
             <p className="text-xs sm:text-sm text-slate-400">
-              We do not build generic template sites. We engineer high-converting digital infrastructure with
-              sub-second load times and rock-solid reliability.
+              Choose the help you need—from a first business website to creator graphics and video edits. Every request is reviewed and scoped before work begins.
             </p>
           </div>
 
@@ -489,8 +486,8 @@ export default function HomePage() {
               {
                 icon: ShoppingCart,
                 title: 'High-Volume E-Commerce Stores',
-                desc: 'Fast shopping carts, instant search, WhatsApp order notifications, and verified Razorpay & Cashfree UPI integration.',
-                tech: ['Razorpay', 'Cashfree', 'WhatsApp API', 'Inventory Sync'],
+                desc: 'Product catalogues, shopping carts, order workflows, and mobile-friendly storefronts. Payment setup is scoped separately and is not enabled on this platform.',
+                tech: ['Product catalogue', 'Cart UX', 'Order flow', 'Mobile-first'],
                 color: 'text-emerald-400',
               },
               {
@@ -510,16 +507,30 @@ export default function HomePage() {
               {
                 icon: Gauge,
                 title: 'Technical SEO & Core Web Vitals',
-                desc: 'Guaranteed 95+ Google PageSpeed score, JSON-LD Schema markup, structured OpenGraph tags, and sub-450ms TTFB edge caching.',
-                tech: ['Schema.org', 'PageSpeed 95+', 'Edge CDN', 'Zero CLS'],
+                desc: 'Technical audits, metadata, structured data, accessible page structure, and performance improvements measured against your project goals.',
+                tech: ['Technical audit', 'Schema markup', 'Core Web Vitals', 'Accessibility'],
                 color: 'text-rose-400',
               },
               {
                 icon: ShieldCheck,
-                title: 'GST Invoicing & Business OS',
-                desc: 'Self-hostable business management platform with automated GST calculations, client CRM, worker allocation, and Excel export.',
-                tech: ['SheetJS XLSX', 'GST Auto-calc', 'Worker Station', 'Client CRM'],
+                title: 'Business Portals & Team Workspaces',
+                desc: 'Role-based admin panels, client portals, task tracking, private project files, and operational dashboards.',
+                tech: ['Admin dashboard', 'Client portal', 'Task tracking', 'Role-based access'],
                 color: 'text-blue-400',
+              },
+              {
+                icon: Sparkles,
+                title: 'YouTube Thumbnails & Banners',
+                desc: 'Thumbnails, channel art, social banners, ad creatives, and branded graphics sized for each platform.',
+                tech: ['YouTube thumbnails', 'Channel art', 'Social banners', 'Ad creatives'],
+                color: 'text-pink-400',
+              },
+              {
+                icon: Laptop,
+                title: 'Video Editing & Reels',
+                desc: 'Shorts, Reels, explainers, product videos, subtitles, transitions, and platform-ready exports.',
+                tech: ['Shorts & Reels', 'Subtitles', 'Product videos', 'Social edits'],
+                color: 'text-orange-400',
               },
             ].map((srv, idx) => {
               const Icon = srv.icon;
