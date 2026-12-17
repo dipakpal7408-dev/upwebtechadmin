@@ -20,6 +20,7 @@ import {
   X,
   ShoppingCart,
   Laptop,
+  BriefcaseBusiness,
 } from 'lucide-react';
 import { Logo } from '@/components/branding/Logo';
 
@@ -145,7 +146,7 @@ export default function HomePage() {
 
           {/* Action Portal Buttons & Hamburger Menu */}
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2"><Link href="/auth" className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Sign in / Register</Link></div>
+            <div className="hidden sm:flex items-center gap-2"><Link href="/work-with-us" aria-label="Apply to work with UP Web Tech" title="Work with us" className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs font-bold text-emerald-300 transition hover:bg-emerald-500/20"><BriefcaseBusiness className="h-4 w-4" /><span>Work With Us</span></Link><Link href="/auth" className="rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-2 text-xs font-bold text-cyan-300 transition hover:bg-cyan-500/20">Sign in / Register</Link></div>
 
             {/* Three-Line Hamburger Side Panel Button */}
             <button
@@ -183,6 +184,8 @@ export default function HomePage() {
                 Sign in / Create Client Account
                 <ArrowRight className="w-4 h-4" />
               </Link>
+
+<Link href="/work-with-us" onClick={() => setIsMobileMenuOpen(false)} className="flex items-center justify-between rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3 text-sm font-bold text-emerald-200"><span className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4" /> Work With Us — Apply as Worker</span><ArrowRight className="h-4 w-4" /></Link>
 
               {/* Navigation Links */}
               <div className="space-y-1.5 pt-2 border-t border-slate-800">
@@ -255,6 +258,7 @@ export default function HomePage() {
 
           {/* Primary Action Buttons */}
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+            <Link href="/work-with-us" className="w-full sm:w-auto px-6 py-3.5 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 hover:bg-emerald-500/20 font-bold text-sm transition flex items-center justify-center gap-2"><BriefcaseBusiness className="h-4 w-4" /> Apply to Work With Us</Link>
             <Link
               href="/auth"
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-cyan-600 hover:bg-cyan-500 text-white font-black text-sm transition shadow-xl shadow-cyan-600/30 flex items-center justify-center gap-2 group"
