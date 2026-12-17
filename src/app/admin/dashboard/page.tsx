@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Activity, AlertCircle, ArrowRight, ClipboardCheck, FolderKanban,
+  Activity, AlertCircle, ArrowRight, ClipboardCheck, FolderKanban, BriefcaseBusiness,
   RefreshCw, Users, BriefcaseBusiness, Clock3, Loader2,
 } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
@@ -128,6 +128,7 @@ export default function AdminDashboardPage() {
 
   return (
     <main className="mx-auto max-w-7xl space-y-6">
+      <div className="flex justify-end"><Link href="/admin/worker-applications" className="inline-flex items-center gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs font-bold text-emerald-200 hover:bg-emerald-500/20"><BriefcaseBusiness className="h-4 w-4" /> Worker Applications</Link></div>
       <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
