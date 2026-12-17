@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION public.get_client_task_progress()
 RETURNS TABLE (
   id UUID,
   project_id UUID,
-  title TEXT,
+  title VARCHAR(255),
   status public.task_status,
   updated_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ
