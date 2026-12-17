@@ -11,7 +11,7 @@ DECLARE
     'payments', 'expenses', 'messages', 'notifications', 'activity_logs',
     'service_requests'
   ];
-  table_name TEXT;
+  required_table_name TEXT;
   missing_tables TEXT[] := ARRAY[]::TEXT[];
   insecure_tables TEXT[] := ARRAY[]::TEXT[];
   unsafe_payment_policies TEXT[] := ARRAY[]::TEXT[];
@@ -20,9 +20,9 @@ DECLARE
   function_config TEXT[];
 BEGIN
   -- Every operational table must exist and have RLS enabled.
-  FOREACH table_name IN ARRAY required_tables LOOP
-    IF to_regclass(format('public.%I', table_name)) IS NULL THEN
-      missing_tables := array_append(missing_tables, table_name);
+  FOREACH required_table_name IN ARRAY required_tables LOOP
+    IF to_regclass(format('public.%I', required_table_name)) IS NULL THEN
+      missing_tables := array_append(missing_tables, required_table_name);
     ELSIF NOT EXISTS (
       SELECT 1
       FROM pg_class c
@@ -31,7 +31,7 @@ BEGIN
         AND c.relname = table_name
         AND c.relrowsecurity
     ) THEN
-      insecure_tables := array_append(insecure_tables, table_name);
+      insecure_tables := array_append(insecure_tables, required_table_name);
     END IF;
   END LOOP;
 
