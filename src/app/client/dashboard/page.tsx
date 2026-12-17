@@ -1,221 +1,192 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
-  FolderKanban,
-  CheckCircle2,
-  Clock,
-  ExternalLink,
-  MessageSquare,
-  Receipt,
-  ThumbsUp,
-  AlertCircle,
-  CreditCard,
-  FileText,
+  FolderKanban, ClipboardList, RefreshCw, Loader2, AlertCircle,
+  CalendarDays, ExternalLink, ArrowRight, Sparkles,
 } from 'lucide-react';
-import { store } from '@/lib/db/store';
 import { useAuth } from '@/lib/auth/AuthContext';
-import { StatusBadge } from '@/components/ui/StatusBadge';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+
+type ProjectRow = {
+  id: string;
+  project_code: string;
+  name: string;
+  description: string | null;
+  status: string;
+  deadline: string | null;
+  staging_url: string | null;
+  website_url: string | null;
+  updated_at: string;
+};
+
+type RequestRow = {
+  id: string;
+  service_type: string;
+  title: string;
+  status: string;
+  created_at: string;
+};
+
+const projectStatus: Record<string, string> = {
+  LEAD: 'Lead', PLANNING: 'Planning', DESIGN: 'Design', DEVELOPMENT: 'Development',
+  TESTING: 'Testing', CLIENT_REVIEW: 'Client review', COMPLETED: 'Completed',
+};
+const requestStatus: Record<string, string> = {
+  SUBMITTED: 'Submitted', REVIEWING: 'Under review', QUOTED: 'Quote ready',
+  ACCEPTED: 'Accepted', DECLINED: 'Declined', CONVERTED: 'Converted to project',
+};
 
 export default function ClientDashboardPage() {
-  const { user } = useAuth();
-  const [, setTick] = useState(0);
-  const [feedbackText, setFeedbackText] = useState('');
-  const [feedbackSent, setFeedbackSent] = useState(false);
+  const { user, isReady } = useAuth();
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadWorkspace = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user?.id) {
+      setProjects([]);
+      setRequests([]);
+      setError(supabase ? 'Your client profile is not available. Please sign in again.' : 'Live workspace is unavailable because Supabase is not configured.');
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    const [projectResult, requestResult] = await Promise.all([
+      supabase.from('projects')
+        .select('id, project_code, name, description, status, deadline, staging_url, website_url, updated_at')
+        .order('updated_at', { ascending: false }),
+      supabase.from('service_requests')
+        .select('id, service_type, title, status, created_at')
+        .order('created_at', { ascending: false }),
+    ]);
+
+    if (projectResult.error || requestResult.error) {
+      setError(projectResult.error?.message || requestResult.error?.message || 'Unable to load your workspace.');
+      setProjects([]);
+      setRequests([]);
+    } else {
+      // Supabase RLS scopes both queries to the authenticated client's own records.
+      setProjects((projectResult.data || []) as ProjectRow[]);
+      setRequests((requestResult.data || []) as RequestRow[]);
+    }
+    setLoading(false);
+  }, [user?.id]);
 
   useEffect(() => {
-    return store.subscribe(() => setTick((t) => t + 1));
-  }, []);
+    if (isReady && user?.id) void loadWorkspace();
+  }, [isReady, user?.id, loadWorkspace]);
 
-  // Find matching client record or default to Apollo Retail
-  const currentClient =
-    store.clients.find((c) => c.email.toLowerCase() === user?.email?.toLowerCase());
-
-  const myProjects = store.projects.filter((p) => p.clientId === currentClient?.id);
-  const myInvoices = store.invoices.filter((i) => i.clientId === currentClient?.id);
-
-  const activeProject = myProjects[0];
-
-  // Visual Roadmap Stages (Section 11)
-  const roadmapStages = [
-    { name: 'Requirements', status: 'COMPLETED' },
-    { name: 'UI/UX Design', status: 'COMPLETED' },
-    { name: 'Development', status: 'IN_PROGRESS' },
-    { name: 'Testing & QA', status: 'PENDING' },
-    { name: 'Client Review', status: 'PENDING' },
-    { name: 'Live Deployment', status: 'PENDING' },
-  ];
-
-  const handleApproveWork = () => {
-    if (activeProject) {
-      store.updateProject(activeProject.id, { status: 'APPROVED' });
-      store.logActivity(currentClient?.contactName || user?.fullName || 'Client', 'CLIENT_APPROVE', 'Project', activeProject.id, `Client approved project deliverable: ${activeProject.name}`);
-    }
-  };
-
-  const handleSendFeedback = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!feedbackText) return;
-    store.logActivity(currentClient?.contactName || user?.fullName || 'Client', 'CLIENT_FEEDBACK', 'Project', activeProject?.id || '', `Client feedback: "${feedbackText}"`);
-    setFeedbackSent(true);
-    setFeedbackText('');
-    setTimeout(() => setFeedbackSent(false), 4000);
-  };
+  const activeProjects = projects.filter((project) => project.status !== 'COMPLETED');
 
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
-      {/* Welcome Banner */}
-      <div className="p-6 rounded-2xl bg-gradient-to-r from-slate-900 via-slate-900 to-blue-950/40 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <main className="mx-auto max-w-6xl space-y-6">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-amber-400 bg-amber-400/10 px-2.5 py-0.5 rounded-full border border-amber-400/20">
-            Client Portal
-          </span>
-          <h1 className="text-2xl font-black text-white mt-2">
-            Welcome, {currentClient?.contactName || 'Valued Client'}
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            {currentClient?.companyName} • UP Web Tech Verified Client Account
-          </p>
+          <div className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
+            <Sparkles className="h-3.5 w-3.5" /> Client workspace
+          </div>
+          <h1 className="mt-3 text-2xl font-black tracking-tight text-white">Welcome, {user?.fullName || 'Client'}</h1>
+          <p className="mt-1 text-sm text-slate-400">Your real project progress and service requests, all in one place.</p>
+        </div>
+        <button onClick={() => void loadWorkspace()} disabled={loading || !user} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-200 disabled:opacity-50">
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh workspace
+        </button>
+      </header>
+
+      {error && <p role="alert" className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300"><AlertCircle className="h-4 w-4 shrink-0" />{error}</p>}
+
+      <section className="grid gap-3 sm:grid-cols-3">
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <p className="text-xs text-slate-400">Total projects</p>
+          <p className="mt-2 text-3xl font-black text-white">{loading ? '—' : projects.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <p className="text-xs text-slate-400">In progress</p>
+          <p className="mt-2 text-3xl font-black text-cyan-300">{loading ? '—' : activeProjects.length}</p>
+        </div>
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <p className="text-xs text-slate-400">Service requests</p>
+          <p className="mt-2 text-3xl font-black text-white">{loading ? '—' : requests.length}</p>
+        </div>
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-bold text-white"><FolderKanban className="h-4 w-4 text-cyan-300" /> My projects</h2>
+            <p className="mt-1 text-xs text-slate-400">Live status and delivery links from your project records.</p>
+          </div>
+          <Link href="/client/projects" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300 hover:text-cyan-200">All projects <ArrowRight className="h-3.5 w-3.5" /></Link>
         </div>
 
-        {activeProject?.stagingUrl && (
-          <Link
-            href={activeProject.stagingUrl}
-            className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg shadow-cyan-500/20 shrink-0"
-          >
-            <span>Live Staging Sandbox</span>
-            <ExternalLink className="w-4 h-4" />
-          </Link>
-        )}
-      </div>
-
-      {/* Visual Roadmap Progression (Section 11) */}
-      {activeProject && (
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <span className="text-[10px] font-mono text-cyan-400">{activeProject.projectCode}</span>
-              <h2 className="text-base font-bold text-white">{activeProject.name}</h2>
-            </div>
-            <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400">Target Launch:</span>
-              <strong className="text-xs text-white">{activeProject.deadline || 'December 2026'}</strong>
-            </div>
+        {loading ? (
+          <div className="rounded-2xl border border-slate-800 bg-slate-900 p-10 text-center text-sm text-slate-400"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading your projects…</div>
+        ) : projects.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900 p-8 text-center">
+            <FolderKanban className="mx-auto h-7 w-7 text-slate-500" />
+            <h3 className="mt-3 text-sm font-bold text-white">No projects yet</h3>
+            <p className="mt-1 text-xs text-slate-400">Once your service request is approved and converted, your project will appear here.</p>
+            <Link href="/client/services" className="mt-4 inline-flex items-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-cyan-500">Explore services <ArrowRight className="h-3.5 w-3.5" /></Link>
           </div>
-
-          {/* Stepper Roadmap */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2">
-            {roadmapStages.map((stage, idx) => (
-              <div
-                key={idx}
-                className={`p-3 rounded-xl border text-center transition ${
-                  stage.status === 'COMPLETED'
-                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                    : stage.status === 'IN_PROGRESS'
-                    ? 'bg-cyan-500/15 border-cyan-500/40 text-cyan-400 shadow-md shadow-cyan-500/10'
-                    : 'bg-slate-950/40 border-slate-800 text-slate-400'
-                }`}
-              >
-                <div className="flex items-center justify-center mb-1">
-                  {stage.status === 'COMPLETED' ? (
-                    <CheckCircle2 className="w-5 h-5 text-emerald-400" />
-                  ) : stage.status === 'IN_PROGRESS' ? (
-                    <div className="w-4 h-4 rounded-full bg-cyan-400 animate-ping"></div>
-                  ) : (
-                    <div className="w-4 h-4 rounded-full border border-slate-700"></div>
-                  )}
-                </div>
-                <div className="text-[11px] font-bold">{stage.name}</div>
-                <div className="text-[9px] uppercase tracking-wider mt-0.5">
-                  {stage.status === 'COMPLETED' ? 'Done' : stage.status === 'IN_PROGRESS' ? 'Active Now' : 'Upcoming'}
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {/* Approval & Changes Quick Panel */}
-          <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-4">
-            <div className="text-xs text-slate-300">
-              Deliverables ready for your inspection. Approve the build or request adjustments.
-            </div>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={handleApproveWork}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-md shadow-emerald-500/20"
-              >
-                <ThumbsUp className="w-3.5 h-3.5" />
-                <span>Approve Work</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Feedback & Invoices Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Send Revision / Feedback */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-cyan-400" />
-            <h3 className="text-base font-bold text-white">Direct Feedback & Revision Requests</h3>
-          </div>
-          <p className="text-xs text-slate-400">
-            Send revision requests or comments directly to the UP Web Tech development team.
-          </p>
-
-          <form onSubmit={handleSendFeedback} className="space-y-3">
-            <textarea
-              rows={4}
-              required
-              value={feedbackText}
-              onChange={(e) => setFeedbackText(e.target.value)}
-              placeholder="e.g. Please increase the font size of product titles on mobile devices..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-cyan-500"
-            />
-            {feedbackSent && (
-              <div className="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs">
-                ✓ Feedback delivered to your development team!
-              </div>
-            )}
-            <button
-              type="submit"
-              className="px-4 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-500/20"
-            >
-              Submit Feedback
-            </button>
-          </form>
-        </div>
-
-        {/* Invoices & Billing Receipt */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
-          <div className="flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-emerald-400" />
-            <h3 className="text-base font-bold text-white">Invoices & Statements</h3>
-          </div>
-          <p className="text-xs text-slate-400">Download GST invoices and track received payments</p>
-
-          <div className="space-y-2.5">
-            {myInvoices.map((inv) => (
-              <div
-                key={inv.id}
-                className="p-3.5 rounded-xl bg-slate-950/60 border border-slate-800 flex items-center justify-between"
-              >
-                <div>
-                  <div className="font-mono font-bold text-xs text-white">{inv.invoiceNumber}</div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">Due: {inv.dueDate}</div>
-                </div>
-                <div className="text-right">
-                  <div className="font-bold text-xs text-white">₹{inv.total.toLocaleString('en-IN')}</div>
-                  <div className="mt-0.5">
-                    <StatusBadge status={inv.status} />
+        ) : (
+          <div className="grid gap-3 md:grid-cols-2">
+            {projects.slice(0, 4).map((project) => (
+              <article key={project.id} className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <span className="font-mono text-[10px] text-cyan-300">{project.project_code}</span>
+                    <h3 className="mt-1 text-sm font-bold text-white">{project.name}</h3>
                   </div>
+                  <span className="shrink-0 rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[10px] font-semibold text-slate-300">{projectStatus[project.status] || project.status.replaceAll('_', ' ')}</span>
                 </div>
+                {project.description && <p className="line-clamp-2 text-xs leading-5 text-slate-400">{project.description}</p>}
+                <div className="flex items-center justify-between border-t border-slate-800 pt-3 text-xs">
+                  <span className="flex items-center gap-1.5 text-slate-400"><CalendarDays className="h-3.5 w-3.5" /> Target date</span>
+                  <span className="text-slate-200">{project.deadline ? new Date(project.deadline + 'T00:00:00').toLocaleDateString() : 'Not scheduled'}</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {project.staging_url && <a href={project.staging_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-300">Preview <ExternalLink className="h-3.5 w-3.5" /></a>}
+                  {project.website_url && <a href={project.website_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-lg border border-slate-700 px-3 py-2 text-xs font-semibold text-slate-300">Live website <ExternalLink className="h-3.5 w-3.5" /></a>}
+                </div>
+                <p className="text-[10px] text-slate-500">Updated {new Date(project.updated_at).toLocaleString()}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      <section className="space-y-4">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <h2 className="flex items-center gap-2 text-base font-bold text-white"><ClipboardList className="h-4 w-4 text-violet-300" /> Service requests</h2>
+            <p className="mt-1 text-xs text-slate-400">Track the requests you have submitted to UP Web Tech.</p>
+          </div>
+          <Link href="/client/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300 hover:text-cyan-200">View requests <ArrowRight className="h-3.5 w-3.5" /></Link>
+        </div>
+        {!loading && requests.length === 0 ? (
+          <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900 p-6 text-center text-xs text-slate-400">No service requests found yet.</div>
+        ) : (
+          <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+            {loading ? <div className="p-6 text-center text-xs text-slate-400">Loading requests…</div> : requests.slice(0, 5).map((request) => (
+              <div key={request.id} className="flex flex-col justify-between gap-2 border-b border-slate-800 p-4 last:border-0 sm:flex-row sm:items-center">
+                <div><p className="text-xs font-semibold text-white">{request.title}</p><p className="mt-1 text-[10px] text-slate-400">{request.service_type} · {new Date(request.created_at).toLocaleDateString()}</p></div>
+                <span className="w-fit rounded-full border border-slate-700 bg-slate-950 px-2.5 py-1 text-[10px] font-semibold text-slate-300">{requestStatus[request.status] || request.status}</span>
               </div>
             ))}
           </div>
-        </div>
+        )}
+      </section>
+
+      <div className="flex flex-col gap-3 rounded-2xl border border-cyan-500/15 bg-cyan-500/5 p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div><h2 className="text-sm font-bold text-white">Need a new website, app or creative service?</h2><p className="mt-1 text-xs text-slate-400">Send a service request and our team will review your brief.</p></div>
+        <Link href="/client/services" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-cyan-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-cyan-500">Browse services <ArrowRight className="h-3.5 w-3.5" /></Link>
       </div>
-    </div>
+    </main>
   );
 }
