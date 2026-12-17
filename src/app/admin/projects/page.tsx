@@ -1,7 +1,6 @@
 'use client';
 
 import React, { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { AlertCircle, CalendarDays, ExternalLink, FolderKanban, Loader2, Plus, RefreshCw, Search, Trash2 } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
