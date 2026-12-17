@@ -100,7 +100,9 @@ export default function TasksPage() {
     }
     setBusy(true); setError(''); setNotice('');
     const { error: updateError } = await supabase.from('tasks').update({
-      status: decision, review_feedback: feedback[task.id]?.trim() || null,
+      status: decision,
+      review_feedback: feedback[task.id]?.trim() || null,
+      reviewed_at: new Date().toISOString(),
     }).eq('id', task.id);
     if (updateError) setError(updateError.message);
     else { setNotice(decision === 'DONE' ? 'Task approved. Worker workspace updated.' : 'Changes requested. Worker can resume the task.'); await load(); }
