@@ -39,44 +39,75 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     let active = true;
-    const loadProfile = async (authUserId: string) => {
-      const { data } = await supabase.from('users').select('*').eq('auth_user_id', authUserId).maybeSingle();
-      if (!active) return;
-      if (!data || data.status !== 'ACTIVE' || !VALID_ROLES.includes(data.role as UserRole)) {
-        setUser(null);
-        return;
-      }
-      setUser({
-        id: data.id,
-        email: data.email,
-        fullName: data.full_name,
-        phone: data.phone || undefined,
-        avatarUrl: data.avatar_url || undefined,
-        role: data.role as UserRole,
-        status: data.status,
-        createdAt: data.created_at,
-        updatedAt: data.updated_at,
-        lastLoginAt: data.last_login_at || undefined,
-      });
-    };
+    let profileRequest = 0;
 
-    void supabase.auth.getSession().then(({ data }) => {
-      if (data.session?.user.id) return loadProfile(data.session.user.id);
-      if (active) setUser(null);
-    }).finally(() => {
-      if (active) setIsReady(true);
-    });
+    const loadProfile = async (authUserId: string) => {
+      const requestId = ++profileRequest;
+      try {
+        // Fetch only the fields needed by the UI; never trust role data from auth metadata.
+        const { data, error } = await supabase
+          .from('users')
+          .select('id, email, full_name, phone, avatar_url, role, status, created_at, updated_at, last_login_at')
+          .eq('auth_user_id', authUserId)
+          .maybeSingle();
+
+        if (!active || requestId !== profileRequest) return;
+        if (error || !data || data.status !== 'ACTIVE' || !VALID_ROLES.includes(data.role as UserRole)) {
+          // Fail closed if the profile cannot be verified or is inactive.
+          setUser(null);
+          return;
+        }
+
+        setUser({
+          id: data.id,
+          email: data.email,
+          fullName: data.full_name,
+          phone: data.phone || undefined,
+          avatarUrl: data.avatar_url || undefined,
+          role: data.role as UserRole,
+          status: data.status,
+          createdAt: data.created_at,
+          updatedAt: data.updated_at,
+          lastLoginAt: data.last_login_at || undefined,
+        });
+      } catch {
+        if (active && requestId === profileRequest) setUser(null);
+      }
+    };
 
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
       if (session?.user.id) {
-        window.setTimeout(() => { void loadProfile(session.user.id); }, 0);
+        // Defer Supabase queries until after the auth callback has completed.
+        window.setTimeout(() => { if (active) void loadProfile(session.user.id); }, 0);
       } else {
+        profileRequest += 1;
         setUser(null);
       }
     });
 
+    void supabase.auth.getSession()
+      .then(({ data, error }) => {
+        if (!active) return;
+        if (error || !data.session?.user.id) {
+          profileRequest += 1;
+          setUser(null);
+          return;
+        }
+        return loadProfile(data.session.user.id);
+      })
+      .catch(() => {
+        if (active) {
+          profileRequest += 1;
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setIsReady(true);
+      });
+
     return () => {
       active = false;
+      profileRequest += 1;
       listener.subscription.unsubscribe();
     };
   }, []);
