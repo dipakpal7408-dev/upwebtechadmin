@@ -8,7 +8,7 @@ CREATE OR REPLACE FUNCTION public.get_client_task_progress()
 RETURNS TABLE (
   id UUID,
   project_id UUID,
-  title VARCHAR(255),
+  title TEXT,
   status public.task_status,
   updated_at TIMESTAMPTZ,
   completed_at TIMESTAMPTZ
@@ -42,7 +42,7 @@ GRANT EXECUTE ON FUNCTION public.get_client_task_progress() TO authenticated;
 CREATE OR REPLACE VIEW public.client_task_progress
 WITH (security_barrier = true, security_invoker = true)
 AS
-SELECT id, project_id, title, status, updated_at, completed_at
+SELECT id, project_id, title::VARCHAR(255) AS title, status, updated_at, completed_at
 FROM public.get_client_task_progress();
 
 REVOKE ALL ON public.client_task_progress FROM PUBLIC, anon;
