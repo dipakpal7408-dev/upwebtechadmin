@@ -4,7 +4,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
-  UserCheck,
   Users,
   Database,
   ArrowRight,
@@ -23,7 +22,6 @@ import {
   Clock,
   MapPin,
   MessageSquare,
-  Star,
   ChevronDown,
   Menu,
   X,
@@ -93,9 +91,9 @@ export default function HomePage() {
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'ProfessionalService',
-    name: 'UP Web Tech - Business Management Platform & Software Engineering',
-    image: 'https://upwebtech.com/logo.jpg',
-    url: 'https://upwebtech.com',
+    name: 'UP Web Tech - Digital Services',
+    image: 'https://upwebtechadmin.vercel.app/logo.jpg',
+    url: 'https://upwebtechadmin.vercel.app',
     // Only publish verified organization details in structured data.
   };
 
@@ -208,7 +206,7 @@ export default function HomePage() {
                   { name: 'Live Staging Sandboxes', href: '#staging' },
                   { name: '6-Stage Delivery Process', href: '#process' },
                   { name: 'Cost & Timeline Estimator', href: '#calculator' },
-                  { name: 'Client Case Studies', href: '#reviews' },
+                  { name: 'Project Examples', href: '#reviews' },
                   { name: 'Frequently Asked Questions', href: '#faq' },
                 ].map((item) => (
                   <a
@@ -597,13 +595,13 @@ export default function HomePage() {
               },
               {
                 step: '05',
-                title: 'Client Review & GST Invoicing',
-                desc: 'Comprehensive 3-cycle revision guarantee. Final milestone sign-off with official GST input-tax invoice generation.',
+                title: 'Client Review & Scope Approval',
+                desc: 'Review the agreed deliverables, share feedback, and confirm the handover terms for your project.',
               },
               {
                 step: '06',
-                title: 'Production Launch & 24/7 SLA',
-                desc: 'Zero-downtime DNS propagation, Cloudflare edge SSL setup, Google Search Console indexing, and warranty monitoring.',
+                title: 'Launch & Project Handover',
+                desc: 'For approved projects, complete the agreed deployment, hand over files and access, and document any support period.',
               },
             ].map((p, i) => (
               <div
@@ -755,26 +753,15 @@ export default function HomePage() {
                   <div className="text-3xl sm:text-4xl font-black text-white font-mono">
                     ₹{calculatedTotal.toLocaleString()}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-0.5">+ 18% GST (ITC Eligible)</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">Indicative estimate; final quote after review</div>
                 </div>
 
                 <div className="space-y-2 pt-3 border-t border-slate-800 text-xs">
                   <div className="flex justify-between text-slate-400">
-                    <span>Estimated Sprint Duration:</span>
+                    <span>Estimated timeline:</span>
                     <strong className="text-white">{calculatedDuration}</strong>
                   </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Phase 1 Advance (50%):</span>
-                    <strong className="text-cyan-400 font-mono">
-                      ₹{Math.round(calculatedTotal * 0.5).toLocaleString()}
-                    </strong>
-                  </div>
-                  <div className="flex justify-between text-slate-400">
-                    <span>Final on Staging Signoff (50%):</span>
-                    <strong className="text-emerald-400 font-mono">
-                      ₹{Math.round(calculatedTotal * 0.5).toLocaleString()}
-                    </strong>
-                  </div>
+                  <p className="text-[11px] leading-5 text-slate-500">This is a planning estimate, not a final quote or payment request. Scope, taxes, milestones, and terms are confirmed directly before work starts.</p>
                 </div>
               </div>
 
@@ -899,8 +886,7 @@ export default function HomePage() {
                 <li><Link href="/staging/apollo-retail" className="hover:text-cyan-400 transition">Apollo Supermarket Store</Link></li>
                 <li><Link href="/staging/nexa-logistics" className="hover:text-cyan-400 transition">Nexa Fleet GPS Portal</Link></li>
                 <li><Link href="/staging/zenith-hospitality" className="hover:text-cyan-400 transition">Zenith Grand Suites</Link></li>
-                <li><Link href="/client/dashboard" className="hover:text-cyan-400 transition">Client Review Portal</Link></li>
-                <li><Link href="/worker/dashboard" className="hover:text-cyan-400 transition">Worker Station</Link></li>
+                <li><Link href="/auth" className="hover:text-cyan-400 transition">Client Workspace Sign In</Link></li>
               </ul>
             </div>
 
