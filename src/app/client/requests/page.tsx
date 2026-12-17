@@ -1,7 +1,7 @@
 'use client';
 
 import React, { FormEvent, useCallback, useEffect, useState } from 'react';
-import { ClipboardList, Loader2, PlusCircle, RefreshCw } from 'lucide-react';
+import { ClipboardList, ExternalLink, Loader2, PlusCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/lib/auth/AuthContext';
 import { getSupabaseBrowserClient } from '@/lib/supabase/client';
 
@@ -13,6 +13,7 @@ type ServiceRequest = {
   budget_range: string | null;
   status: string;
   created_at: string;
+  reference_url: string | null;
 };
 
 const serviceTypes = [
@@ -25,6 +26,15 @@ const serviceTypes = [
   'Other',
 ];
 
+const statusStyles: Record<string, string> = {
+  SUBMITTED: 'border-sky-400/20 bg-sky-400/10 text-sky-300',
+  REVIEWING: 'border-amber-400/20 bg-amber-400/10 text-amber-300',
+  QUOTED: 'border-violet-400/20 bg-violet-400/10 text-violet-300',
+  ACCEPTED: 'border-emerald-400/20 bg-emerald-400/10 text-emerald-300',
+  DECLINED: 'border-rose-400/20 bg-rose-400/10 text-rose-300',
+  CONVERTED: 'border-cyan-400/20 bg-cyan-400/10 text-cyan-300',
+};
+
 const statusLabels: Record<string, string> = {
   SUBMITTED: 'Submitted',
   REVIEWING: 'Under review',
@@ -35,7 +45,7 @@ const statusLabels: Record<string, string> = {
 };
 
 export default function ClientRequestsPage() {
-  const { user } = useAuth();
+  const { user, isDemoMode } = useAuth();
   const [requests, setRequests] = useState<ServiceRequest[]>([]);
   const [serviceType, setServiceType] = useState(serviceTypes[0]);
   const [title, setTitle] = useState('');
@@ -57,7 +67,7 @@ export default function ClientRequestsPage() {
     setLoading(true);
     const { data, error: queryError } = await supabase
       .from('service_requests')
-      .select('id, service_type, title, description, budget_range, status, created_at')
+      .select('id, service_type, title, description, budget_range, reference_url, status, created_at')
       .order('created_at', { ascending: false });
     if (queryError) setError(queryError.message);
     else {
@@ -165,7 +175,8 @@ export default function ClientRequestsPage() {
           </div>
           {error && <p role="alert" className="rounded-lg border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300">{error}</p>}
           {notice && <p role="status" className="rounded-lg border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-300">{notice}</p>}
-          <button disabled={saving} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60">
+          {isDemoMode && <p className="rounded-lg border border-amber-400/20 bg-amber-400/10 p-3 text-xs leading-5 text-amber-200">Preview mode is read-only. Connect Supabase and sign in with a verified client account to submit a real request.</p>}
+          <button disabled={saving || isDemoMode} className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-400 px-4 py-3 text-sm font-black text-slate-950 transition hover:bg-cyan-300 disabled:cursor-not-allowed disabled:opacity-60">
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <PlusCircle className="h-4 w-4" />}
             {saving ? 'Submitting…' : 'Submit work request'}
           </button>
@@ -197,11 +208,14 @@ export default function ClientRequestsPage() {
                   <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-400">{request.service_type}</p>
                   <h3 className="mt-1 break-words text-sm font-bold text-white">{request.title}</h3>
                 </div>
-                <span className="shrink-0 rounded-full border border-slate-700 bg-slate-950 px-2 py-1 text-[10px] font-semibold text-slate-300">{statusLabels[request.status] || request.status}</span>
+                <span className={`shrink-0 rounded-full border px-2.5 py-1 text-[10px] font-bold ${statusStyles[request.status] || 'border-slate-700 bg-slate-950 text-slate-300'}`}>{statusLabels[request.status] || request.status}</span>
               </div>
               <p className="mt-2 line-clamp-3 whitespace-pre-wrap text-xs leading-5 text-slate-400">{request.description}</p>
               {request.budget_range && <p className="mt-3 text-[11px] text-slate-500">Budget: {request.budget_range}</p>}
-              <p className="mt-3 text-[10px] text-slate-600">Submitted {new Date(request.created_at).toLocaleDateString('en-IN')}</p>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800 pt-3">
+                <p className="text-[10px] text-slate-600">Submitted {new Date(request.created_at).toLocaleDateString('en-IN')}</p>
+                {request.reference_url && <a href={request.reference_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-[10px] font-semibold text-cyan-300 hover:text-cyan-200">View reference <ExternalLink className="h-3 w-3" /></a>}
+              </div>
             </article>
           ))}
         </section>
