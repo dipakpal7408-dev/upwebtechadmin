@@ -1,26 +1,44 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  UserCheck,
-  Plus,
-  Search,
-  Code,
-  Palette,
-  Server,
-  Trash2,
-  Calendar,
-  CheckCircle2,
-} from 'lucide-react';
-import { store } from '@/lib/db/store';
-import { Worker } from '@/types';
+import React, { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, Link2, Loader2, Plus, RefreshCw, Search, UserRoundPlus, Users } from 'lucide-react';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+
+type WorkerRow = {
+  id: string;
+  user_id: string | null;
+  full_name: string;
+  employee_code: string;
+  designation: string;
+  skills: string[] | null;
+  email: string;
+  phone: string;
+  status: string;
+  joining_date: string;
+};
+
+type AccountRow = {
+  id: string;
+  email: string;
+  full_name: string;
+  role: string;
+  status: string;
+  auth_user_id: string | null;
+};
+
+const fieldClass = 'mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-3 text-sm text-white outline-none placeholder:text-slate-600 focus:border-cyan-400';
 
 export default function WorkersPage() {
-  const [, setTick] = useState(0);
+  const [workers, setWorkers] = useState<WorkerRow[]>([]);
+  const [accounts, setAccounts] = useState<AccountRow[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
-
-  // New Worker Form
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [linkingId, setLinkingId] = useState('');
+  const [selectedAccounts, setSelectedAccounts] = useState<Record<string, string>>({});
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
   const [fullName, setFullName] = useState('');
   const [employeeCode, setEmployeeCode] = useState('');
   const [designation, setDesignation] = useState('');
@@ -28,232 +46,200 @@ export default function WorkersPage() {
   const [phone, setPhone] = useState('');
   const [skillsString, setSkillsString] = useState('React, Next.js, TypeScript');
 
-  useEffect(() => {
-    return store.subscribe(() => setTick((t) => t + 1));
+  const loadWorkers = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError('Supabase is not configured for this deployment.');
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const [{ data: workerData, error: workerError }, { data: accountData, error: accountError }] = await Promise.all([
+      supabase.from('workers')
+        .select('id,user_id,full_name,employee_code,designation,skills,email,phone,status,joining_date')
+        .order('created_at', { ascending: false }),
+      supabase.from('users')
+        .select('id,email,full_name,role,status,auth_user_id')
+        .eq('status', 'ACTIVE')
+        .eq('role', 'CLIENT')
+        .not('auth_user_id', 'is', null)
+        .order('created_at', { ascending: false }),
+    ]);
+    if (workerError) setError(workerError.message);
+    else setWorkers((workerData || []) as WorkerRow[]);
+    if (accountError) setError(accountError.message);
+    else setAccounts((accountData || []) as AccountRow[]);
+    setLoading(false);
   }, []);
 
-  const filteredWorkers = store.workers.filter(
-    (w) =>
-      w.fullName.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      w.designation.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      w.employeeCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      w.skills.some((s) => s.toLowerCase().includes(searchTerm.toLowerCase()))
-  );
+  useEffect(() => {
+    void loadWorkers();
+  }, [loadWorkers]);
 
-  const handleCreateWorker = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!fullName || !employeeCode) return;
+  const filteredWorkers = useMemo(() => {
+    const term = searchTerm.trim().toLowerCase();
+    if (!term) return workers;
+    return workers.filter((worker) =>
+      [worker.full_name, worker.designation, worker.employee_code, worker.email, ...(worker.skills || [])]
+        .some((value) => value?.toLowerCase().includes(term))
+    );
+  }, [workers, searchTerm]);
 
-    store.addWorker({
-      fullName,
-      employeeCode,
-      designation: designation || 'Full-Stack Developer',
-      skills: skillsString.split(',').map((s) => s.trim()).filter(Boolean),
-      phone: phone || '+91 9876543210',
-      email: email || `${employeeCode.toLowerCase()}@upwebtech.com`,
-      status: 'ACTIVE',
-      joiningDate: new Date().toISOString().split('T')[0],
-    });
-
+  const resetForm = () => {
     setFullName('');
     setEmployeeCode('');
     setDesignation('');
     setEmail('');
     setPhone('');
-    setIsAddOpen(false);
+    setSkillsString('React, Next.js, TypeScript');
+  };
+
+  const handleCreateWorker = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError('Supabase is not configured.');
+      return;
+    }
+    setSaving(true);
+    setError('');
+    setNotice('');
+    const { error: insertError } = await supabase.from('workers').insert({
+      full_name: fullName.trim(),
+      employee_code: employeeCode.trim().toUpperCase(),
+      designation: designation.trim() || 'Specialist',
+      email: email.trim().toLowerCase(),
+      phone: phone.trim(),
+      skills: skillsString.split(',').map((skill) => skill.trim()).filter(Boolean),
+      status: 'ACTIVE',
+    });
+    if (insertError) {
+      setError(insertError.message);
+    } else {
+      setNotice('Worker profile saved to the live database. Link a registered login when the worker account is ready.');
+      resetForm();
+      setIsAddOpen(false);
+      await loadWorkers();
+    }
+    setSaving(false);
+  };
+
+  const linkWorkerAccount = async (workerId: string) => {
+    const supabase = getSupabaseBrowserClient();
+    const userId = selectedAccounts[workerId];
+    if (!supabase || !userId) return;
+    setLinkingId(workerId);
+    setError('');
+    setNotice('');
+    const { error: linkError } = await supabase.rpc('assign_worker_login', {
+      p_worker_id: workerId,
+      p_user_id: userId,
+    });
+    if (linkError) {
+      setError(linkError.message);
+    } else {
+      setNotice('Worker login linked. That account now opens the Worker workspace after signing in.');
+      setSelectedAccounts((current) => ({ ...current, [workerId]: '' }));
+      await loadWorkers();
+    }
+    setLinkingId('');
   };
 
   return (
     <div className="space-y-6">
-      {/* Top Bar */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            Team & Developer Roster
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/10 text-purple-400 border border-purple-500/20 font-medium">
-              {store.workers.length} Members
-            </span>
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Engineers, designers, and specialists building client web platforms
-          </p>
+          <div className="flex items-center gap-2 text-cyan-300"><Users className="h-5 w-5" /><span className="text-xs font-bold uppercase tracking-wider">Live team directory</span></div>
+          <h1 className="mt-2 text-2xl font-black tracking-tight text-white">Workers & specialists</h1>
+          <p className="mt-1 text-xs text-slate-400">Create real worker records and connect verified login accounts. No demo records are saved here.</p>
         </div>
-
-        <button
-          onClick={() => setIsAddOpen(true)}
-          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg shadow-cyan-500/20"
-        >
-          <Plus className="w-3.5 h-3.5" />
-          <span>Add Team Member</span>
-        </button>
-      </div>
-
-      {/* Search Toolbar */}
-      <div className="p-4 rounded-2xl bg-slate-900 border border-slate-800 flex items-center gap-3">
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-          <input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="Search by name, employee code, designation, or skill tag..."
-            className="w-full bg-slate-950/70 border border-slate-800 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-200 placeholder-slate-400 focus:outline-none focus:border-cyan-500/50 transition"
-          />
+        <div className="flex gap-2">
+          <button type="button" onClick={() => void loadWorkers()} className="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-300 hover:bg-slate-800"><RefreshCw className="h-4 w-4" /> Refresh</button>
+          <button type="button" onClick={() => { setIsAddOpen((open) => !open); setError(''); }} className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-cyan-300"><Plus className="h-4 w-4" /> Add worker</button>
         </div>
-      </div>
+      </header>
 
-      {/* Worker Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-        {filteredWorkers.map((worker) => {
-          const assignedTasks = store.tasks.filter((t) => t.assignedWorkerId === worker.id);
-          const activeTasks = assignedTasks.filter((t) => t.status !== 'DONE');
+      {error && <p role="alert" className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300">{error}</p>}
+      {notice && <p role="status" className="rounded-xl border border-emerald-500/20 bg-emerald-500/10 p-3 text-xs text-emerald-300">{notice}</p>}
 
-          return (
-            <div
-              key={worker.id}
-              className="rounded-2xl bg-slate-900 border border-slate-800 p-5 space-y-4 hover:border-slate-700 transition relative overflow-hidden"
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-700 flex items-center justify-center font-black text-white text-base shadow-md">
-                    {worker.fullName.charAt(0)}
-                  </div>
-                  <div>
-                    <h3 className="font-bold text-sm text-white">{worker.fullName}</h3>
-                    <p className="text-[11px] text-cyan-400 font-medium">{worker.designation}</p>
-                    <span className="text-[10px] font-mono text-slate-400">{worker.employeeCode}</span>
-                  </div>
-                </div>
-
-                <button
-                  onClick={() => store.deleteWorker(worker.id)}
-                  title="Remove Worker"
-                  className="p-1 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-slate-800 transition"
-                >
-                  <Trash2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Skills Tags */}
-              <div className="flex flex-wrap gap-1.5">
-                {worker.skills.map((skill, i) => (
-                  <span
-                    key={i}
-                    className="px-2 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-semibold text-slate-300"
-                  >
-                    {skill}
-                  </span>
-                ))}
-              </div>
-
-              {/* Stats Footer */}
-              <div className="pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
-                <div className="text-slate-400 text-[11px]">
-                  Workload:{' '}
-                  <strong className="text-white">{activeTasks.length} active</strong> / {assignedTasks.length} total
-                </div>
-                <div className="text-[10px] text-emerald-400 flex items-center gap-1 font-semibold">
-                  <CheckCircle2 className="w-3 h-3" /> Active
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Add Worker Modal */}
       {isAddOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6 text-slate-100">
-            <h3 className="text-lg font-bold text-white mb-4">Add Team Member</h3>
-            <form onSubmit={handleCreateWorker} className="space-y-4">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Full Name *</label>
-                  <input
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="e.g. Rahul Sharma"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Employee Code *</label>
-                  <input
-                    type="text"
-                    required
-                    value={employeeCode}
-                    onChange={(e) => setEmployeeCode(e.target.value)}
-                    placeholder="EMP-004"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
-              </div>
+        <section className="rounded-2xl border border-cyan-500/20 bg-slate-900 p-5 sm:p-6">
+          <h2 className="text-base font-bold text-white">Create worker profile</h2>
+          <p className="mt-1 text-xs text-slate-400">Use the worker’s real contact details. This creates a roster record, not a password or login.</p>
+          <form onSubmit={handleCreateWorker} className="mt-5 grid gap-4 sm:grid-cols-2">
+            <label className="text-xs font-semibold text-slate-300">Full name *
+              <input required maxLength={255} value={fullName} onChange={(event) => setFullName(event.target.value)} placeholder="Worker full name" className={fieldClass} />
+            </label>
+            <label className="text-xs font-semibold text-slate-300">Employee code *
+              <input required maxLength={40} value={employeeCode} onChange={(event) => setEmployeeCode(event.target.value)} placeholder="UWT-EMP-001" className={fieldClass} />
+            </label>
+            <label className="text-xs font-semibold text-slate-300">Designation
+              <input value={designation} onChange={(event) => setDesignation(event.target.value)} placeholder="Frontend developer / Designer" className={fieldClass} />
+            </label>
+            <label className="text-xs font-semibold text-slate-300">Work email *
+              <input required type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="worker@example.com" className={fieldClass} />
+            </label>
+            <label className="text-xs font-semibold text-slate-300">Phone *
+              <input required type="tel" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+91…" className={fieldClass} />
+            </label>
+            <label className="text-xs font-semibold text-slate-300">Skills (comma-separated)
+              <input value={skillsString} onChange={(event) => setSkillsString(event.target.value)} placeholder="React, Figma, Video editing" className={fieldClass} />
+            </label>
+            <div className="flex justify-end gap-2 sm:col-span-2">
+              <button type="button" onClick={() => { setIsAddOpen(false); resetForm(); }} className="rounded-xl border border-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-300">Cancel</button>
+              <button disabled={saving} className="inline-flex items-center gap-2 rounded-xl bg-cyan-400 px-5 py-2.5 text-xs font-black text-slate-950 disabled:opacity-60">{saving && <Loader2 className="h-4 w-4 animate-spin" />}{saving ? 'Saving…' : 'Save worker profile'}</button>
+            </div>
+          </form>
+        </section>
+      )}
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Designation</label>
-                <input
-                  type="text"
-                  value={designation}
-                  onChange={(e) => setDesignation(e.target.value)}
-                  placeholder="Senior Frontend Engineer"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                />
-              </div>
+      <div className="flex items-center gap-3 rounded-2xl border border-slate-800 bg-slate-900 p-4">
+        <Search className="h-4 w-4 text-slate-500" />
+        <input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="Search name, employee code, email or skill…" className="w-full bg-transparent text-sm text-white outline-none placeholder:text-slate-500" />
+        <span className="shrink-0 rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-bold text-slate-300">{workers.length} total</span>
+      </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Work Email</label>
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="rahul@upwebtech.com"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                  />
+      {loading ? (
+        <div className="rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center text-sm text-slate-400"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading live workers…</div>
+      ) : filteredWorkers.length === 0 ? (
+        <div className="rounded-2xl border border-dashed border-slate-700 bg-slate-900/60 p-10 text-center">
+          <UserRoundPlus className="mx-auto h-8 w-8 text-slate-600" />
+          <p className="mt-3 text-sm font-semibold text-slate-300">{workers.length === 0 ? 'No worker profiles yet' : 'No matching workers'}</p>
+          <p className="mt-1 text-xs text-slate-500">{workers.length === 0 ? 'Add your first real team member to start building the delivery team.' : 'Try another search term.'}</p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          {filteredWorkers.map((worker) => (
+            <article key={worker.id} className="space-y-4 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex min-w-0 items-center gap-3">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-tr from-cyan-600 to-blue-700 text-base font-black text-white">{worker.full_name.charAt(0).toUpperCase()}</div>
+                  <div className="min-w-0"><h2 className="truncate text-sm font-bold text-white">{worker.full_name}</h2><p className="mt-0.5 text-[11px] text-cyan-300">{worker.designation}</p><p className="text-[10px] font-mono text-slate-500">{worker.employee_code}</p></div>
                 </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
-                  <input
-                    type="text"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 9876543211"
-                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                  />
-                </div>
+                <span className={`rounded-full border px-2 py-1 text-[10px] font-bold ${worker.status === 'ACTIVE' ? 'border-emerald-500/20 bg-emerald-500/10 text-emerald-300' : 'border-slate-700 text-slate-400'}`}>{worker.status}</span>
               </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-slate-300 mb-1">Skills (comma-separated)</label>
-                <input
-                  type="text"
-                  value={skillsString}
-                  onChange={(e) => setSkillsString(e.target.value)}
-                  placeholder="Next.js, React, Tailwind, PostgreSQL"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white focus:outline-none focus:border-cyan-500"
-                />
+              <div className="space-y-1 text-xs text-slate-400"><p className="break-all">{worker.email}</p><p>{worker.phone}</p></div>
+              <div className="flex flex-wrap gap-1.5">{(worker.skills || []).map((skill) => <span key={skill} className="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[10px] text-slate-300">{skill}</span>)}</div>
+              <div className="border-t border-slate-800 pt-3">
+                {worker.user_id ? (
+                  <p className="flex items-center gap-2 text-xs font-semibold text-emerald-300"><CheckCircle2 className="h-4 w-4" /> Login account linked</p>
+                ) : (
+                  <div className="space-y-2">
+                    <label className="block text-[11px] font-semibold text-slate-400">Link a registered worker account
+                      <select value={selectedAccounts[worker.id] || ''} onChange={(event) => setSelectedAccounts((current) => ({ ...current, [worker.id]: event.target.value }))} className={fieldClass}>
+                        <option value="">Select a client signup reserved for this worker</option>
+                        {accounts.map((account) => <option key={account.id} value={account.id}>{account.full_name} · {account.email}</option>)}
+                      </select>
+                    </label>
+                    <button type="button" disabled={!selectedAccounts[worker.id] || linkingId === worker.id} onClick={() => void linkWorkerAccount(worker.id)} className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2.5 text-xs font-bold text-cyan-200 hover:bg-cyan-500/20 disabled:cursor-not-allowed disabled:opacity-40">
+                      {linkingId === worker.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Link2 className="h-4 w-4" />}{linkingId === worker.id ? 'Linking account…' : 'Link worker login'}
+                    </button>
+                    <p className="text-[10px] leading-5 text-amber-300/80">Only select an account created specifically for this worker. Linking changes its role from Client to Worker.</p>
+                  </div>
+                )}
               </div>
-
-              <div className="pt-3 border-t border-slate-800 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setIsAddOpen(false)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:bg-slate-800 transition"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-xl text-xs font-bold bg-cyan-600 hover:bg-cyan-500 text-white transition shadow-lg shadow-cyan-500/20"
-                >
-                  Add Member
-                </button>
-              </div>
-            </form>
-          </div>
+            </article>
+          ))}
         </div>
       )}
     </div>
