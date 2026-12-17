@@ -83,7 +83,7 @@ BEGIN
     SELECT 1 FROM pg_class c
     WHERE c.oid = 'public.client_task_progress'::regclass
       AND COALESCE(c.reloptions, ARRAY[]::TEXT[]) @> ARRAY['security_invoker=true']
-  ) OR has_function_privilege('anon', 'public.get_client_task_progress()', 'EXECUTE')
+  ) OR has_function_privilege('anon', 'private.get_client_task_progress()', 'EXECUTE')
     OR NOT has_function_privilege('authenticated', 'public.get_client_task_progress()', 'EXECUTE') THEN
     RAISE EXCEPTION 'Client progress view invoker security or scoped function grants are incomplete';
   END IF;
