@@ -72,6 +72,7 @@ export const Sidebar: React.FC = () => {
   const clientNav = [
     { name: 'My workspace', href: '/client/dashboard', icon: LayoutDashboard },
     { name: 'Projects', href: '/client/projects', icon: FolderKanban },
+    { name: 'Deliverables & revisions', href: '/client/deliverables', icon: CheckSquare },
     { name: 'Project progress', href: '/client/live-projects', icon: FolderKanban },
     { name: 'Project messages', href: '/client/messages', icon: Bell },
     { name: 'Notifications', href: '/client/notifications', icon: Bell },
