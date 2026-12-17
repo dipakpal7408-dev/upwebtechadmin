@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-11.
+-- Run in Supabase SQL Editor AFTER migrations 01-15.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -76,6 +76,16 @@ BEGIN
          AND column_name IN ('worker_notes', 'submission_url', 'review_feedback')
      ) THEN
     RAISE EXCEPTION 'Client-safe task progress view is missing or exposes internal fields';
+  END IF;
+
+  -- Client progress view must execute with invoker permissions and expose only safe output.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c
+    WHERE c.oid = 'public.client_task_progress'::regclass
+      AND COALESCE(c.reloptions, ARRAY[]::TEXT[]) @> ARRAY['security_invoker=true']
+  ) OR has_function_privilege('anon', 'public.get_client_task_progress()', 'EXECUTE')
+    OR NOT has_function_privilege('authenticated', 'public.get_client_task_progress()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Client progress view invoker security or scoped function grants are incomplete';
   END IF;
 
   -- Private project storage must exist with scoped object policies and no public access.
