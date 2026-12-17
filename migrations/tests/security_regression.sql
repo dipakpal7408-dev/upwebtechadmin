@@ -28,7 +28,7 @@ BEGIN
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public'
-        AND c.relname = table_name
+        AND c.relname = required_table_name
         AND c.relrowsecurity
     ) THEN
       insecure_tables := array_append(insecure_tables, required_table_name);
