@@ -106,6 +106,12 @@ To connect to a live Supabase PostgreSQL database:
    - `migrations/09_private_project_file_storage.sql` (Private 25 MB project-files bucket with client/assigned-worker/staff access policies)
    - `migrations/10_project_messaging.sql` (Project conversation access limited to owning clients, assigned active workers, and staff)
    - `migrations/11_project_message_notifications.sql` (Creates in-app notifications for other project participants when a message is sent)
+   - `migrations/12_harden_table_grants.sql` (Restricts direct browser-role table privileges)
+   - `migrations/13_store_parity_and_rpcs.sql` (Adds the operational schema parity and guarded database RPCs)
+   - `migrations/14_restrict_public_rpc_execution.sql` (Removes unintended public execution rights from privileged RPCs)
+   - `migrations/15_secure_client_progress_view.sql` (Introduces the client-safe progress view)
+   - `migrations/16_move_client_progress_rpc_private.sql` (Moves the progress helper into the private schema and scopes grants)
+   - `migrations/17_consolidate_staff_rls_policies.sql` (Consolidates staff RLS write policies and preserves worker task restrictions)
 3. Copy your project URL and Anon Key into `.env.local`:
    ```bash
    NEXT_PUBLIC_SUPABASE_URL=https://xyzcompany.supabase.co
@@ -113,9 +119,13 @@ To connect to a live Supabase PostgreSQL database:
    ```
 
 
+
+
+**Migration order matters:** apply every migration from `01` through `17` exactly once and in numeric order before running the security regression SQL. Migrations `12`–`17` are part of the current security baseline; stopping at `11` leaves the database behind the application code. Do not run demo seed data against a production database.
+
 ### Database security verification
 
-After applying migrations 01-11 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
+After applying migrations 01-17 in order, run `migrations/tests/security_regression.sql` in the Supabase SQL Editor. This read-only check verifies that operational tables have Row Level Security enabled, browser roles have neither payment-write policies nor direct payment-table mutation grants, and privileged RPC execute permissions plus pinned `search_path` settings are checked. It raises an exception if a check fails and does not modify application data or schema.
 
 Do not run the demo seed migration against a production database. Keep payment processing disabled until a separately reviewed payment design, webhook verification, reconciliation, and explicit launch approval are completed.
 
