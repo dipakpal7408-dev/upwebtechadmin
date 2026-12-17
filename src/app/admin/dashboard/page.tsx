@@ -50,17 +50,20 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
+      <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
+        <strong className="font-bold">Preview data only:</strong> This dashboard currently reads seeded local sample records, not verified live business records. Revenue, pending amounts, expenses, clients, workers and project figures below are illustrative and must not be treated as actual transactions or balances. Payment processing remains disabled.
+      </div>
       {/* Top Welcome & KPI Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
             Executive Overview
             <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
-              Live Relational DB
+              Preview · Sample Data
             </span>
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            Real-time business performance, project pipelines, and financial ledger for UP Web Tech
+            Illustrative workspace snapshot · live Supabase reporting is not connected to this dashboard yet
           </p>
         </div>
 
@@ -136,7 +139,7 @@ export default function AdminDashboardPage() {
           <div className="text-2xl font-black text-rose-400 mt-2">
             ₹{pendingInvoicesTotal.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">From uncollected invoices</div>
+          <div className="text-[11px] text-slate-400 mt-1">Sample invoice value · not a payable balance</div>
         </div>
 
         {/* Collected Revenue */}
@@ -150,7 +153,7 @@ export default function AdminDashboardPage() {
           <div className="text-2xl font-black text-emerald-400 mt-2">
             ₹{totalRevenue.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Verified bank & UPI credits</div>
+          <div className="text-[11px] text-slate-400 mt-1">Sample ledger value · not verified receipts</div>
         </div>
 
         {/* Project Expenses */}
@@ -164,7 +167,7 @@ export default function AdminDashboardPage() {
           <div className="text-2xl font-black text-slate-200 mt-2">
             ₹{totalExpenses.toLocaleString('en-IN')}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Cloud, APIs & tools</div>
+          <div className="text-[11px] text-slate-400 mt-1">Illustrative sample expenses</div>
         </div>
 
         {/* Net Profit (Section 21) */}
@@ -203,7 +206,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white">Active Projects Pipeline</h2>
-              <p className="text-xs text-slate-400">Current client website and app milestones</p>
+              <p className="text-xs text-slate-400">Sample projects for layout preview · not live assignments</p>
             </div>
             <Link
               href="/admin/projects"
@@ -253,7 +256,7 @@ export default function AdminDashboardPage() {
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-base font-bold text-white">Activity Trail</h2>
-              <p className="text-xs text-slate-400">System audit log and changes</p>
+              <p className="text-xs text-slate-400">Sample activity entries · not a live audit feed</p>
             </div>
             <Link
               href="/admin/activity"
