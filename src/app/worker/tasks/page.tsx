@@ -91,6 +91,7 @@ export default function WorkerTasksPage() {
       status,
       worker_notes: notes[task.id] || null,
       submission_url: links[task.id]?.trim() || null,
+      ...(status === 'IN_REVIEW' ? { submitted_at: new Date().toISOString() } : {}),
     };
     const { error: updateError } = await supabase.from('tasks').update(payload).eq('id', task.id);
     if (updateError) {
