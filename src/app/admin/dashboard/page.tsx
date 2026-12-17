@@ -1,284 +1,201 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import {
-  Users,
-  FolderKanban,
-  CheckSquare,
-  TrendingUp,
-  Receipt,
-  TrendingDown,
-  DollarSign,
-  Plus,
-  ArrowUpRight,
-  ExternalLink,
-  Calendar,
-  AlertCircle,
-  FileSpreadsheet,
-} from 'lucide-react';
-import { store } from '@/lib/db/store';
-import { StatusBadge } from '@/components/ui/StatusBadge';
-import { exportProjects, exportFinancialReport } from '@/lib/excel/excelService';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
+import {
+  Activity, AlertCircle, ArrowRight, ClipboardCheck, FolderKanban,
+  RefreshCw, Users, BriefcaseBusiness, Clock3, Loader2,
+} from 'lucide-react';
+import { useAuth } from '@/lib/auth/AuthContext';
+import { getSupabaseBrowserClient } from '@/lib/supabase/client';
+
+type ProjectRow = {
+  id: string;
+  project_code: string;
+  name: string;
+  status: string;
+  deadline: string | null;
+  updated_at: string;
+};
+type TaskRow = {
+  id: string;
+  title: string;
+  status: string;
+  deadline: string | null;
+  updated_at: string;
+};
+type RequestRow = {
+  id: string;
+  title: string;
+  service_type: string;
+  status: string;
+  created_at: string;
+};
+
+const statusLabel = (value: string) =>
+  value.toLowerCase().replaceAll('_', ' ').replace(/\b\w/g, (letter) => letter.toUpperCase());
+
+function Metric({ label, value, hint, icon: Icon, tone = 'cyan' }: {
+  label: string; value: number | string; hint: string;
+  icon: React.ComponentType<{ className?: string }>; tone?: 'cyan' | 'violet' | 'amber' | 'emerald';
+}) {
+  const tones = {
+    cyan: 'bg-cyan-500/10 text-cyan-300',
+    violet: 'bg-violet-500/10 text-violet-300',
+    amber: 'bg-amber-500/10 text-amber-300',
+    emerald: 'bg-emerald-500/10 text-emerald-300',
+  };
+  return (
+    <div className="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-xs font-medium text-slate-400">{label}</span>
+        <span className={`rounded-xl p-2 ${tones[tone]}`}><Icon className="h-4 w-4" /></span>
+      </div>
+      <p className="mt-3 text-3xl font-black text-white">{value}</p>
+      <p className="mt-1 text-[11px] text-slate-500">{hint}</p>
+    </div>
+  );
+}
 
 export default function AdminDashboardPage() {
-  const [, setTick] = useState(0);
+  const { user, isReady } = useAuth();
+  const [projects, setProjects] = useState<ProjectRow[]>([]);
+  const [tasks, setTasks] = useState<TaskRow[]>([]);
+  const [requests, setRequests] = useState<RequestRow[]>([]);
+  const [clientCount, setClientCount] = useState(0);
+  const [workerCount, setWorkerCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadDashboard = useCallback(async () => {
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase || !user?.id) {
+      setError('Verified Supabase admin session is required to load live business data.');
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setError('');
+    const [projectResult, taskResult, requestResult, clientsResult, workersResult] = await Promise.all([
+      supabase.from('projects')
+        .select('id, project_code, name, status, deadline, updated_at')
+        .order('updated_at', { ascending: false }).limit(8),
+      supabase.from('tasks')
+        .select('id, title, status, deadline, updated_at')
+        .order('updated_at', { ascending: false }).limit(8),
+      supabase.from('service_requests')
+        .select('id, title, service_type, status, created_at')
+        .order('created_at', { ascending: false }).limit(8),
+      supabase.from('clients').select('id', { count: 'exact', head: true }),
+      supabase.from('workers').select('id', { count: 'exact', head: true }),
+    ]);
+
+    const firstError = projectResult.error || taskResult.error || requestResult.error || clientsResult.error || workersResult.error;
+    if (firstError) {
+      setProjects([]);
+      setTasks([]);
+      setRequests([]);
+      setClientCount(0);
+      setWorkerCount(0);
+      setError(firstError.message || 'Unable to load the live admin overview. Check your access and database policies.');
+    } else {
+      setProjects((projectResult.data || []) as ProjectRow[]);
+      setTasks((taskResult.data || []) as TaskRow[]);
+      setRequests((requestResult.data || []) as RequestRow[]);
+      setClientCount(clientsResult.count || 0);
+      setWorkerCount(workersResult.count || 0);
+    }
+    setLoading(false);
+  }, [user?.id]);
 
   useEffect(() => {
-    return store.subscribe(() => setTick((t) => t + 1));
-  }, []);
+    if (isReady && user?.id) void loadDashboard();
+  }, [isReady, user?.id, loadDashboard]);
 
-  const clients = store.clients;
-  const workers = store.workers;
-  const projects = store.projects;
-  const tasks = store.tasks;
-  const invoices = store.invoices;
-  const expenses = store.expenses;
-
-  // Financial calculations (Section 8 & 21)
-  const totalRevenue = invoices.reduce((acc, i) => acc + i.paidAmount, 0);
-  const totalExpenses = expenses.reduce((acc, e) => acc + e.amount, 0);
-  const estimatedProfit = totalRevenue - totalExpenses;
-  const pendingInvoicesTotal = invoices
-    .filter((i) => i.status !== 'PAID')
-    .reduce((acc, i) => acc + (i.total - i.paidAmount), 0);
-
-  // Status distributions
-  const activeProjectsCount = projects.filter((p) => p.status !== 'COMPLETED' && p.status !== 'CANCELLED').length;
-  const pendingReviewsCount = tasks.filter((t) => t.status === 'IN_REVIEW').length;
-  const projectsDueSoon = projects.filter((p) => p.deadline && new Date(p.deadline) <= new Date('2026-12-01')).length;
+  const activeProjects = useMemo(
+    () => projects.filter((project) => !['COMPLETED', 'CANCELLED'].includes(project.status)).length,
+    [projects],
+  );
+  const reviewTasks = useMemo(
+    () => tasks.filter((task) => task.status === 'IN_REVIEW').length,
+    [tasks],
+  );
+  const pendingRequests = useMemo(
+    () => requests.filter((request) => ['SUBMITTED', 'REVIEWING', 'QUOTED'].includes(request.status)).length,
+    [requests],
+  );
 
   return (
-    <div className="space-y-8">
-      <div role="alert" className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-sm text-amber-200">
-        <strong className="font-bold">Preview data only:</strong> This dashboard currently reads seeded local sample records, not verified live business records. Revenue, pending amounts, expenses, clients, workers and project figures below are illustrative and must not be treated as actual transactions or balances. Payment processing remains disabled.
-      </div>
-      {/* Top Welcome & KPI Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <main className="mx-auto max-w-7xl space-y-6">
+      <header className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight flex items-center gap-2">
-            Executive Overview
-            <span className="text-xs px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
-              Preview · Sample Data
-            </span>
-          </h1>
-          <p className="text-xs text-slate-400 mt-1">
-            Illustrative workspace snapshot · live Supabase reporting is not connected to this dashboard yet
-          </p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-cyan-500/20 bg-cyan-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-cyan-300">
+            <Activity className="h-3.5 w-3.5" /> Live operations
+          </span>
+          <h1 className="mt-3 text-2xl font-black tracking-tight text-white">Admin Command Center</h1>
+          <p className="mt-1 text-sm text-slate-400">Real client, project, task and service-request activity from Supabase.</p>
         </div>
+        <button onClick={() => void loadDashboard()} disabled={loading || !user} className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2.5 text-xs font-semibold text-slate-200 disabled:opacity-50">
+          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} /> Refresh data
+        </button>
+      </header>
 
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => exportFinancialReport(invoices, expenses)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-750 text-slate-200 text-xs font-semibold border border-slate-700 transition"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Export Financials</span>
-          </button>
-          <Link
-            href="/admin/projects"
-            className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-bold transition shadow-lg shadow-cyan-500/20"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>New Project</span>
-          </Link>
-        </div>
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/5 px-4 py-3 text-xs text-amber-200">
+        Financial totals and payment actions are intentionally excluded. Payment collection and money transfers remain LOCKED.
       </div>
 
-      {/* 9 Core Metric Cards (Section 8) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-        {/* Total Clients */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Total Clients</span>
-            <div className="p-2 rounded-xl bg-blue-500/10 text-blue-400">
-              <Users className="w-4 h-4" />
+      {error && <p role="alert" className="flex items-center gap-2 rounded-xl border border-rose-500/20 bg-rose-500/10 p-3 text-xs text-rose-300"><AlertCircle className="h-4 w-4 shrink-0" />{error}</p>}
+
+      <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <Metric label="Registered clients" value={loading ? '—' : clientCount} hint="Client records in the live database" icon={Users} tone="violet" />
+        <Metric label="Workers" value={loading ? '—' : workerCount} hint="Worker profiles in the live database" icon={BriefcaseBusiness} tone="cyan" />
+        <Metric label="Active projects" value={loading ? '—' : activeProjects} hint="Among the latest 8 updated projects" icon={FolderKanban} tone="emerald" />
+        <Metric label="Tasks awaiting review" value={loading ? '—' : reviewTasks} hint="Among the latest 8 updated tasks" icon={ClipboardCheck} tone="amber" />
+      </section>
+
+      <section className="grid gap-4 xl:grid-cols-2">
+        <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-800 p-5">
+            <div><h2 className="text-sm font-bold text-white">Recent projects</h2><p className="mt-1 text-xs text-slate-400">Latest project updates</p></div>
+            <Link href="/admin/projects" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">Manage <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </div>
+          {loading ? <div className="p-8 text-center text-xs text-slate-400"><Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin" />Loading projects…</div> : projects.length === 0 ? <p className="p-6 text-center text-xs text-slate-400">No project records found.</p> : projects.slice(0, 6).map((project) => (
+            <div key={project.id} className="flex items-center justify-between gap-3 border-b border-slate-800/70 p-4 last:border-0">
+              <div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{project.name}</p><p className="mt-1 font-mono text-[10px] text-slate-500">{project.project_code}</p></div>
+              <div className="shrink-0 text-right"><span className="rounded-full border border-slate-700 bg-slate-950 px-2 py-1 text-[10px] text-slate-300">{statusLabel(project.status)}</span><p className="mt-2 text-[10px] text-slate-500">{project.deadline || 'No deadline'}</p></div>
             </div>
-          </div>
-          <div className="text-2xl font-black text-white mt-2">{clients.length}</div>
-          <div className="text-[11px] text-emerald-400 mt-1 flex items-center gap-1 font-medium">
-            <ArrowUpRight className="w-3.5 h-3.5" /> +100% active retention
-          </div>
+          ))}
         </div>
 
-        {/* Active Projects */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Active Projects</span>
-            <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-400">
-              <FolderKanban className="w-4 h-4" />
+        <div className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-800 p-5">
+            <div><h2 className="text-sm font-bold text-white">Task review queue</h2><p className="mt-1 text-xs text-slate-400">Recent worker task activity</p></div>
+            <Link href="/admin/tasks" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">Review tasks <ArrowRight className="h-3.5 w-3.5" /></Link>
+          </div>
+          {loading ? <div className="p-8 text-center text-xs text-slate-400">Loading tasks…</div> : tasks.length === 0 ? <p className="p-6 text-center text-xs text-slate-400">No task records found.</p> : tasks.slice(0, 6).map((task) => (
+            <div key={task.id} className="flex items-center justify-between gap-3 border-b border-slate-800/70 p-4 last:border-0">
+              <div className="min-w-0"><p className="truncate text-xs font-semibold text-white">{task.title}</p><p className="mt-1 text-[10px] text-slate-500">Updated {new Date(task.updated_at).toLocaleDateString()}</p></div>
+              <span className="shrink-0 rounded-full border border-slate-700 bg-slate-950 px-2 py-1 text-[10px] text-slate-300">{statusLabel(task.status)}</span>
             </div>
-          </div>
-          <div className="text-2xl font-black text-white mt-2">{activeProjectsCount}</div>
-          <div className="text-[11px] text-slate-400 mt-1">
-            {projectsDueSoon} due this month
-          </div>
+          ))}
         </div>
+      </section>
 
-        {/* Pending Worker Reviews */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Pending Reviews</span>
-            <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400">
-              <CheckSquare className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-amber-400 mt-2">{pendingReviewsCount}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Worker tasks awaiting QA</div>
+      <section className="overflow-hidden rounded-2xl border border-slate-800 bg-slate-900">
+        <div className="flex items-center justify-between border-b border-slate-800 p-5">
+          <div><h2 className="text-sm font-bold text-white">Incoming service requests</h2><p className="mt-1 text-xs text-slate-400">New work submitted by clients</p></div>
+          <div className="flex items-center gap-3"><span className="text-[10px] text-amber-300">{loading ? '—' : pendingRequests} pending in latest 8</span><Link href="/admin/requests" className="inline-flex items-center gap-1 text-xs font-semibold text-cyan-300">Open inbox <ArrowRight className="h-3.5 w-3.5" /></Link></div>
         </div>
+        {loading ? <p className="p-6 text-center text-xs text-slate-400">Loading requests…</p> : requests.length === 0 ? <p className="p-6 text-center text-xs text-slate-400">No service requests found.</p> : requests.slice(0, 6).map((request) => (
+          <div key={request.id} className="flex flex-col justify-between gap-2 border-b border-slate-800/70 p-4 last:border-0 sm:flex-row sm:items-center">
+            <div><p className="text-xs font-semibold text-white">{request.title}</p><p className="mt-1 text-[10px] text-slate-500">{request.service_type} · {new Date(request.created_at).toLocaleDateString()}</p></div>
+            <span className="w-fit rounded-full border border-slate-700 bg-slate-950 px-2 py-1 text-[10px] text-slate-300">{statusLabel(request.status)}</span>
+          </div>
+        ))}
+      </section>
 
-        {/* Outstanding Invoices */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Pending Payments</span>
-            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-400">
-              <Receipt className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-rose-400 mt-2">
-            ₹{pendingInvoicesTotal.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">Sample invoice value · not a payable balance</div>
-        </div>
-
-        {/* Collected Revenue */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Collected Revenue</span>
-            <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400">
-              <TrendingUp className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-emerald-400 mt-2">
-            ₹{totalRevenue.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">Sample ledger value · not verified receipts</div>
-        </div>
-
-        {/* Project Expenses */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Total Expenses</span>
-            <div className="p-2 rounded-xl bg-rose-500/10 text-rose-400">
-              <TrendingDown className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-slate-200 mt-2">
-            ₹{totalExpenses.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[11px] text-slate-400 mt-1">Illustrative sample expenses</div>
-        </div>
-
-        {/* Net Profit (Section 21) */}
-        <div className="p-5 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950/40 border border-emerald-500/30 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-emerald-400 text-xs font-bold uppercase tracking-wider">
-            <span>Net Operating Profit</span>
-            <div className="p-2 rounded-xl bg-emerald-500/20 text-emerald-400">
-              <DollarSign className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-white mt-2">
-            ₹{estimatedProfit.toLocaleString('en-IN')}
-          </div>
-          <div className="text-[11px] text-emerald-400 mt-1 font-semibold">
-            {((estimatedProfit / (totalRevenue || 1)) * 100).toFixed(1)}% Profit Margin
-          </div>
-        </div>
-
-        {/* Total Workers */}
-        <div className="p-5 rounded-2xl bg-slate-900 border border-slate-800 shadow-sm relative overflow-hidden">
-          <div className="flex items-center justify-between text-slate-400 text-xs font-medium">
-            <span>Dev & Design Team</span>
-            <div className="p-2 rounded-xl bg-purple-500/10 text-purple-400">
-              <Users className="w-4 h-4" />
-            </div>
-          </div>
-          <div className="text-2xl font-black text-white mt-2">{workers.length}</div>
-          <div className="text-[11px] text-slate-400 mt-1">Lead devs, designers & ops</div>
-        </div>
-      </div>
-
-      {/* Active Projects Table & Live Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Active Projects List */}
-        <div className="lg:col-span-2 rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-white">Active Projects Pipeline</h2>
-              <p className="text-xs text-slate-400">Sample projects for layout preview · not live assignments</p>
-            </div>
-            <Link
-              href="/admin/projects"
-              className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
-            >
-              View All <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
-              <thead className="bg-slate-950/60 text-slate-400 uppercase font-semibold">
-                <tr>
-                  <th className="p-3 rounded-l-xl">Project</th>
-                  <th className="p-3">Client</th>
-                  <th className="p-3">Assigned Worker</th>
-                  <th className="p-3">Status</th>
-                  <th className="p-3">Deadline</th>
-                  <th className="p-3 rounded-r-xl text-right">Value (INR)</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {projects.slice(0, 5).map((project) => (
-                  <tr key={project.id} className="hover:bg-slate-800/40 transition">
-                    <td className="p-3 font-semibold text-white">
-                      <div className="truncate max-w-[200px]">{project.name}</div>
-                      <div className="text-[10px] font-mono text-cyan-400">{project.projectCode}</div>
-                    </td>
-                    <td className="p-3 text-slate-300">{project.clientName}</td>
-                    <td className="p-3 text-slate-300">{project.assignedWorkerName || 'Unassigned'}</td>
-                    <td className="p-3">
-                      <StatusBadge status={project.status} />
-                    </td>
-                    <td className="p-3 text-slate-400">{project.deadline || 'N/A'}</td>
-                    <td className="p-3 text-right font-bold text-white">
-                      ₹{project.finalPrice.toLocaleString('en-IN')}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* Real-Time Activity Logs */}
-        <div className="rounded-2xl bg-slate-900 border border-slate-800 p-6 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-bold text-white">Activity Trail</h2>
-              <p className="text-xs text-slate-400">Sample activity entries · not a live audit feed</p>
-            </div>
-            <Link
-              href="/admin/activity"
-              className="text-xs text-cyan-400 hover:text-cyan-300 font-semibold flex items-center gap-1"
-            >
-              All Logs <ArrowUpRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {store.activityLogs.slice(0, 6).map((log) => (
-              <div key={log.id} className="p-3 rounded-xl bg-slate-950/50 border border-slate-800/80 space-y-1">
-                <div className="flex items-center justify-between text-[11px]">
-                  <span className="font-bold text-cyan-400">{log.userName}</span>
-                  <span className="text-slate-400 text-[10px]">{log.createdAt}</span>
-                </div>
-                <p className="text-xs text-slate-200 leading-tight">{log.description}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+      <div className="flex items-center gap-2 text-[11px] text-slate-500"><Clock3 className="h-3.5 w-3.5" /> Data refreshes when this dashboard loads or when you select Refresh data.</div>
+    </main>
   );
 }
