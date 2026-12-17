@@ -22,8 +22,6 @@ import {
   TrendingUp,
   Clock,
   MapPin,
-  Phone,
-  Mail,
   MessageSquare,
   Star,
   ChevronDown,
@@ -100,23 +98,8 @@ export default function HomePage() {
     name: 'UP Web Tech - Business Management Platform & Software Engineering',
     image: 'https://upwebtech.com/logo.jpg',
     url: 'https://upwebtech.com',
-    telephone: '+919876543210',
-    priceRange: '₹₹₹',
-    address: {
-      '@type': 'PostalAddress',
-      streetAddress: 'Tech Zone IV',
-      addressLocality: 'Greater Noida / Lucknow Corridor',
-      addressRegion: 'Uttar Pradesh',
-      postalCode: '201306',
-      addressCountry: 'IN',
-    },
-    openingHoursSpecification: {
-      '@type': 'OpeningHoursSpecification',
-      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-      opens: '09:00',
-      closes: '20:00',
-    },
-    sameAs: ['https://github.com/upwebtech', 'https://linkedin.com/company/upwebtech'],
+    // Only publish verified organization details in structured data.
+
   };
 
   return (
@@ -331,15 +314,13 @@ export default function HomePage() {
                 <div className="text-[11px] text-slate-500">Greater Noida &amp; Lucknow, UP, India</div>
               </div>
 
-              <a
-                href="https://wa.me/919876543210"
-                target="_blank"
-                rel="noreferrer"
+              <Link
+                href="/auth"
                 className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-600/20"
               >
                 <MessageSquare className="w-4 h-4" />
-                <span>Chat on WhatsApp Directly</span>
-              </a>
+                <span>Start a Project</span>
+              </Link>
             </div>
           </div>
         </div>
@@ -1063,25 +1044,15 @@ export default function HomePage() {
               </ul>
             </div>
 
-            {/* Col 4: Contact & Hotline */}
+            {/* Col 4: Project enquiries */}
             <div className="space-y-3">
-              <div className="text-xs font-bold text-white uppercase tracking-wider">Corporate Hotline</div>
-              <div className="space-y-2 text-xs text-slate-400">
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>+91 98765 43210</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-3.5 h-3.5 text-cyan-400" />
-                  <span>contact@upwebtech.com</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
-                  <a href="https://wa.me/919876543210" target="_blank" rel="noreferrer" className="text-emerald-400 hover:underline">
-                    WhatsApp Desk (24/7)
-                  </a>
-                </div>
-              </div>
+              <div className="text-xs font-bold text-white uppercase tracking-wider">Project Enquiries</div>
+              <p className="text-xs leading-5 text-slate-400">
+                Sign in or create an account to submit a project request and track its progress.
+              </p>
+              <Link href="/auth" className="text-xs font-bold text-cyan-400 hover:underline">
+                Open client workspace
+              </Link>
             </div>
           </div>
 
