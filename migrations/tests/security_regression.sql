@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-11.
+-- Run in Supabase SQL Editor AFTER migrations 01-17.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -11,7 +11,7 @@ DECLARE
     'payments', 'expenses', 'messages', 'notifications', 'activity_logs',
     'service_requests'
   ];
-  table_name TEXT;
+  required_table_name TEXT;
   missing_tables TEXT[] := ARRAY[]::TEXT[];
   insecure_tables TEXT[] := ARRAY[]::TEXT[];
   unsafe_payment_policies TEXT[] := ARRAY[]::TEXT[];
@@ -20,18 +20,18 @@ DECLARE
   function_config TEXT[];
 BEGIN
   -- Every operational table must exist and have RLS enabled.
-  FOREACH table_name IN ARRAY required_tables LOOP
-    IF to_regclass(format('public.%I', table_name)) IS NULL THEN
-      missing_tables := array_append(missing_tables, table_name);
+  FOREACH required_table_name IN ARRAY required_tables LOOP
+    IF to_regclass(format('public.%I', required_table_name)) IS NULL THEN
+      missing_tables := array_append(missing_tables, required_table_name);
     ELSIF NOT EXISTS (
       SELECT 1
       FROM pg_class c
       JOIN pg_namespace n ON n.oid = c.relnamespace
       WHERE n.nspname = 'public'
-        AND c.relname = table_name
+        AND c.relname = required_table_name
         AND c.relrowsecurity
     ) THEN
-      insecure_tables := array_append(insecure_tables, table_name);
+      insecure_tables := array_append(insecure_tables, required_table_name);
     END IF;
   END LOOP;
 
@@ -41,6 +41,19 @@ BEGIN
 
   IF cardinality(insecure_tables) > 0 THEN
     RAISE EXCEPTION 'RLS is not enabled on: %', array_to_string(insecure_tables, ', ');
+  END IF;
+
+  -- Consolidated policies must not leave overlapping permissive policies for the same action.
+  IF EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND 'authenticated'::name = ANY (roles)
+      AND permissive = 'PERMISSIVE'
+    GROUP BY tablename, cmd
+    HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'Overlapping permissive RLS policies remain for authenticated users';
   END IF;
 
   -- Worker task workflow must expose review fields, policy, and guard trigger.
@@ -53,7 +66,7 @@ BEGIN
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'tasks'
-      AND policyname = 'tasks_worker_update_own' AND cmd = 'UPDATE'
+      AND policyname = 'tasks_staff_or_assigned_worker_update' AND cmd = 'UPDATE'
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'tasks'
@@ -76,6 +89,16 @@ BEGIN
          AND column_name IN ('worker_notes', 'submission_url', 'review_feedback')
      ) THEN
     RAISE EXCEPTION 'Client-safe task progress view is missing or exposes internal fields';
+  END IF;
+
+  -- Client progress view must execute with invoker permissions and expose only safe output.
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_class c
+    WHERE c.oid = 'public.client_task_progress'::regclass
+      AND COALESCE(c.reloptions, ARRAY[]::TEXT[]) @> ARRAY['security_invoker=true']
+  ) OR has_function_privilege('anon', 'private.get_client_task_progress()', 'EXECUTE')
+    OR NOT has_function_privilege('authenticated', 'private.get_client_task_progress()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Client progress view invoker security or scoped function grants are incomplete';
   END IF;
 
   -- Private project storage must exist with scoped object policies and no public access.
@@ -181,6 +204,16 @@ BEGIN
   IF to_regprocedure('public.current_app_role()') IS NULL
      OR to_regprocedure('public.current_app_profile_id()') IS NULL THEN
     RAISE EXCEPTION 'Authenticated profile helper functions are missing';
+  END IF;
+
+  -- Anonymous clients must not directly invoke internal SECURITY DEFINER helpers.
+  IF has_function_privilege('anon', 'public.current_app_profile_id()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.current_app_role()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.current_user_is_project_worker(uuid)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.is_staff()', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.handle_new_auth_user()', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.handle_new_auth_user()', 'EXECUTE') THEN
+    RAISE EXCEPTION 'Internal SECURITY DEFINER helper functions are exposed to browser roles';
   END IF;
 
   RAISE NOTICE 'UP Web Tech security regression checks passed: RLS, project messaging scope, message notifications, private storage, payment lock, and privileged RPC configuration.';
