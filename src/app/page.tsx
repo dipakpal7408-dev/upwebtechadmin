@@ -68,24 +68,24 @@ export default function HomePage() {
 
   const faqs = [
     {
-      q: 'Why do you provide live interactive staging links before launch?',
-      a: 'We believe in 100% transparency. With our Live Staging Sandboxes, you can test every button, cart journey, mobile layout, and payment gateway flow in a real environment before your website ever touches public eyes or search engines.',
+      q: 'Can I review my work before launch?',
+      a: 'For eligible website and app projects, we can share a preview at agreed milestones. Public showcase links are illustrative demos, not live customer systems.',
     },
     {
-      q: 'How does milestone payment & GST invoicing work?',
-      a: 'We work on transparent, milestone-guarded delivery. Typically, projects are structured into 50% advance to initiate architecture and UI/UX sprints, and 50% upon final client sign-off on the Live Staging Sandbox. Every invoice is 100% GST-compliant with automated input tax credit (ITC) generation.',
+      q: 'How do quotes and payments work?',
+      a: 'After reviewing your brief, we share the scope, quote, timeline, and applicable tax details directly. Online payment collection is disabled on this platform, so submitting a request never charges you.',
     },
     {
       q: 'Who owns the intellectual property and source code?',
-      a: 'You do. Upon project completion and final settlement, 100% full intellectual property (IP), source code repository access, Figma design systems, database credentials, and cloud deployment rights are transferred directly to your organization.',
+      a: 'Ownership, source files, access, and handover terms are agreed in writing for each project before work begins.',
     },
     {
       q: 'Can this platform be self-hosted for our own agency or company operations?',
       a: 'Yes! The UP Web Tech Business Management Platform is engineered using open-source technologies (Next.js 16, React 19, TypeScript, PostgreSQL/Supabase, SheetJS). It requires zero recurring SaaS subscription fees and can be self-hosted on your own cloud VPS or Vercel.',
     },
     {
-      q: 'What is your revision and post-launch maintenance policy?',
-      a: 'Every project tier includes 3 complimentary comprehensive revision cycles during the Staging QA phase. Post-launch, we provide 30 to 90 days of dedicated warranty bug fixing, security patching, and cloud monitoring.',
+      q: 'How do revisions and support work?',
+      a: 'Revision rounds, delivery dates, and any post-launch support are written into the project quote so expectations are clear before you approve the work.',
     },
   ];
 
@@ -676,7 +676,7 @@ export default function HomePage() {
                 <div className="space-y-2">
                   <label className="flex items-center justify-between p-3 rounded-xl bg-slate-950 border border-slate-800 cursor-pointer hover:border-slate-700">
                     <span className="text-xs font-semibold text-slate-200">
-                      Razorpay / Cashfree UPI Payment Gateway &amp; Auto Invoicing (+₹12,000)
+                      Payment gateway setup for a future client project (+₹12,000)
                     </span>
                     <input
                       type="checkbox"
@@ -877,11 +877,7 @@ export default function HomePage() {
                 engineering agency. We build, host, and scale modern web platforms, e-commerce stores, and
                 custom business operating systems.
               </p>
-              <div className="space-y-1 text-[11px] text-slate-500">
-                <div>🏢 Registered Office: Tech Zone IV, Greater Noida, UP - 201306</div>
-                <div>🇮🇳 MSME Registration: UDYAM-UP-28-009412</div>
-                <div>📑 GSTIN: 09AAACU9812K1Z9 (100% Tax Compliant)</div>
-              </div>
+              <p className="max-w-sm text-xs leading-relaxed text-slate-400">Digital services and a secure project workspace for clients, creators, and businesses. Share a brief to discuss the right scope for your project.</p>
             </div>
 
             {/* Col 2: Services */}
@@ -891,7 +887,7 @@ export default function HomePage() {
                 <li><a href="#services" className="hover:text-cyan-400 transition">Custom Web Applications</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">E-Commerce Development</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">SaaS &amp; Cloud Portals</a></li>
-                <li><a href="#services" className="hover:text-cyan-400 transition">Razorpay Payment Integration</a></li>
+                <li><a href="#services" className="hover:text-cyan-400 transition">YouTube Thumbnails &amp; Banners</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">Core Web Vitals SEO</a></li>
               </ul>
             </div>
@@ -923,15 +919,15 @@ export default function HomePage() {
           {/* Bottom Legal & Security Seals */}
           <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-400">
             <div>
-              &copy; 2026 UP Web Tech. All rights reserved. Self-hostable, open-source agency platform.
+              &copy; 2026 UP Web Tech. All rights reserved.
             </div>
 
             <div className="flex items-center gap-4 text-slate-400">
               <span className="flex items-center gap-1 text-emerald-400">
-                <ShieldCheck className="w-3.5 h-3.5" /> 256-Bit SSL Encrypted
+                <ShieldCheck className="w-3.5 h-3.5" /> Role-based workspaces
               </span>
               <span>•</span>
-              <span>Cloudflare Edge Secured</span>
+              <span>Online payments disabled</span>
               <span>•</span>
               <span>Next.js 16 Powered</span>
             </div>
