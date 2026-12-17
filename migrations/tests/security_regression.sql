@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-15.
+-- Run in Supabase SQL Editor AFTER migrations 01-16.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
