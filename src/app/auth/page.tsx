@@ -40,6 +40,28 @@ export default function AuthPage() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
 
+
+  const signInWithGoogle = async () => {
+    setError('');
+    setMessage('');
+    const supabase = getSupabaseBrowserClient();
+    if (!supabase) {
+      setError('Google sign-in is unavailable because Supabase is not configured.');
+      return;
+    }
+    setBusy(true);
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: window.location.origin + '/auth/callback' },
+    });
+    if (oauthError) {
+      setBusy(false);
+      setError(oauthError.message.toLowerCase().includes('provider is not enabled')
+        ? 'Google sign-in is not enabled in Supabase. Enable Google under Authentication → Providers.'
+        : 'Unable to start Google sign-in. Please try again.');
+    }
+  };
+
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     setError('');
@@ -131,6 +153,12 @@ export default function AuthPage() {
             <button type="button" onClick={() => { setMode('login'); setError(''); setMessage(''); }} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === 'login' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>Sign in</button>
             <button type="button" onClick={() => { setMode('signup'); setError(''); setMessage(''); }} className={`rounded-lg px-3 py-2.5 text-sm font-bold transition ${mode === 'signup' ? 'bg-cyan-500 text-slate-950' : 'text-slate-400 hover:text-white'}`}>Create account</button>
           </div>
+
+          <button type="button" onClick={signInWithGoogle} disabled={busy} className="mb-5 flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-slate-700 bg-white px-4 py-3 text-sm font-bold text-slate-900 transition hover:bg-slate-100 disabled:opacity-60">
+            <span aria-hidden="true" className="text-lg font-black text-[#4285F4]">G</span>
+            Continue with Google
+          </button>
+          <div className="mb-5 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-wider text-slate-600"><span className="h-px flex-1 bg-slate-800" />Or continue with email<span className="h-px flex-1 bg-slate-800" /></div>
           <form onSubmit={submit} className="space-y-4">
             {mode === 'signup' && <label className="block text-xs font-semibold text-slate-300">Full name<div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-3"><UserRound className="h-4 w-4 text-slate-500" /><input required value={fullName} onChange={e => setFullName(e.target.value)} className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-slate-600" placeholder="Your name" /></div></label>}
             <label className="block text-xs font-semibold text-slate-300">Email address<div className="mt-2 flex items-center gap-3 rounded-xl border border-slate-800 bg-slate-900 px-3"><Mail className="h-4 w-4 text-slate-500" /><input required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} className="w-full bg-transparent py-3.5 text-sm outline-none placeholder:text-slate-600" placeholder="you@example.com" /></div></label>
