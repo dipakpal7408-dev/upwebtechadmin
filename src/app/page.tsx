@@ -66,8 +66,8 @@ export default function HomePage() {
       a: 'Ownership, source files, access, and handover terms are agreed in writing for each project before work begins.',
     },
     {
-      q: 'Can this platform be self-hosted for our own agency or company operations?',
-      a: 'Yes! The UP Web Tech Business Management Platform is engineered using open-source technologies (Next.js 16, React 19, TypeScript, PostgreSQL/Supabase, SheetJS). It requires zero recurring SaaS subscription fees and can be self-hosted on your own cloud VPS or Vercel.',
+      q: 'What services can I request?',
+      a: 'You can request websites, web apps, mobile apps, e-commerce, YouTube thumbnails, banners, video editing, SEO, and custom business portals. Our team will review the brief and confirm what is in scope.',
     },
     {
       q: 'How do revisions and support work?',
@@ -99,13 +99,13 @@ export default function HomePage() {
           <div className="flex items-center gap-2 truncate">
             <span className="flex h-2 w-2 rounded-full bg-cyan-400 animate-pulse" />
             <span className="truncate">
-              🚀 <strong>UP Web Tech (Since 2026)</strong> — Premier Web Engineering &amp; Client Delivery Platform in Uttar Pradesh
+              🚀 <strong>UP Web Tech (Since 2026)</strong> — Digital services and project workspace for clients and creators
             </span>
           </div>
           <div className="hidden sm:flex items-center gap-4 text-[11px] shrink-0 font-medium">
-            <span className="text-slate-400">⚡ Booking Q1/Q2 Sprints</span>
+            <span className="text-slate-400">Project enquiries open</span>
             <span className="text-slate-500">•</span>
-            <span className="text-emerald-400 font-bold">Free Live Staging Sandbox</span>
+            <span className="text-emerald-400 font-bold">Interactive demo projects</span>
           </div>
         </div>
       </div>
@@ -124,7 +124,7 @@ export default function HomePage() {
               Services
             </a>
             <a href="#staging" className="hover:text-cyan-400 transition flex items-center gap-1">
-              <span>Live Staging Labs</span>
+              <span>Demo Projects</span>
               <span className="px-1.5 py-0.2 rounded bg-cyan-500/10 text-cyan-400 text-[10px] border border-cyan-500/20 font-bold">
                 TEST
               </span>
@@ -136,7 +136,7 @@ export default function HomePage() {
               Cost Estimator
             </a>
             <a href="#reviews" className="hover:text-cyan-400 transition">
-              Case Studies
+              Project Examples
             </a>
             <a href="#faq" className="hover:text-cyan-400 transition">
               FAQ
@@ -191,7 +191,7 @@ export default function HomePage() {
                 </div>
                 {[
                   { name: 'Services Catalog', href: '#services' },
-                  { name: 'Live Staging Sandboxes', href: '#staging' },
+                  { name: 'Demo Projects', href: '#staging' },
                   { name: '6-Stage Delivery Process', href: '#process' },
                   { name: 'Cost & Timeline Estimator', href: '#calculator' },
                   { name: 'Project Examples', href: '#reviews' },
@@ -268,7 +268,7 @@ export default function HomePage() {
               className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-slate-200 hover:text-white border border-slate-700 font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm"
             >
               <Sparkles className="w-4 h-4 text-amber-400" />
-              <span>Test Live Staging Sandbox</span>
+              <span>Explore Demo Project</span>
             </Link>
           </div>
 
@@ -872,9 +872,9 @@ export default function HomePage() {
             <div className="space-y-3">
               <div className="text-xs font-bold text-white uppercase tracking-wider">Live Staging Labs</div>
               <ul className="space-y-2 text-xs">
-                <li><Link href="/staging/apollo-retail" className="hover:text-cyan-400 transition">Apollo Supermarket Store</Link></li>
-                <li><Link href="/staging/nexa-logistics" className="hover:text-cyan-400 transition">Nexa Fleet GPS Portal</Link></li>
-                <li><Link href="/staging/zenith-hospitality" className="hover:text-cyan-400 transition">Zenith Grand Suites</Link></li>
+                <li><Link href="/staging/apollo-retail" className="hover:text-cyan-400 transition">Sample Demo: Apollo Store</Link></li>
+                <li><Link href="/staging/nexa-logistics" className="hover:text-cyan-400 transition">Sample Demo: Nexa Fleet</Link></li>
+                <li><Link href="/staging/zenith-hospitality" className="hover:text-cyan-400 transition">Sample Demo: Zenith Suites</Link></li>
                 <li><Link href="/auth" className="hover:text-cyan-400 transition">Client Workspace Sign In</Link></li>
               </ul>
             </div>
