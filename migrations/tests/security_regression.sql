@@ -43,6 +43,19 @@ BEGIN
     RAISE EXCEPTION 'RLS is not enabled on: %', array_to_string(insecure_tables, ', ');
   END IF;
 
+  -- Consolidated policies must not leave overlapping permissive policies for the same action.
+  IF EXISTS (
+    SELECT 1
+    FROM pg_policies
+    WHERE schemaname = 'public'
+      AND 'authenticated'::name = ANY (roles)
+      AND permissive = 'PERMISSIVE'
+    GROUP BY tablename, cmd
+    HAVING COUNT(*) > 1
+  ) THEN
+    RAISE EXCEPTION 'Overlapping permissive RLS policies remain for authenticated users';
+  END IF;
+
   -- Worker task workflow must expose review fields, policy, and guard trigger.
   IF NOT EXISTS (
     SELECT 1 FROM information_schema.columns
