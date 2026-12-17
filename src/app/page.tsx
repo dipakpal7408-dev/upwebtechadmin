@@ -4,34 +4,22 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import {
   ShieldCheck,
-  Users,
   Database,
   ArrowRight,
   Sparkles,
   Zap,
   Lock,
-  Layers,
   CheckCircle2,
   ExternalLink,
   Smartphone,
   Globe,
-  Code,
-  CreditCard,
   Gauge,
-  TrendingUp,
-  Clock,
-  MapPin,
   MessageSquare,
   ChevronDown,
   Menu,
   X,
-  HelpCircle,
-  FileCheck,
-  Award,
-  DollarSign,
   ShoppingCart,
   Laptop,
-  Check,
 } from 'lucide-react';
 import { Logo } from '@/components/branding/Logo';
 
@@ -875,6 +863,7 @@ export default function HomePage() {
                 <li><a href="#services" className="hover:text-cyan-400 transition">E-Commerce Development</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">SaaS &amp; Cloud Portals</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">YouTube Thumbnails &amp; Banners</a></li>
+                <li><a href="#services" className="hover:text-cyan-400 transition">Video Editing &amp; Reels</a></li>
                 <li><a href="#services" className="hover:text-cyan-400 transition">Core Web Vitals SEO</a></li>
               </ul>
             </div>
