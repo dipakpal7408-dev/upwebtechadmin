@@ -1,6 +1,6 @@
 -- UP Web Tech
 -- Read-only production security regression checks.
--- Run in Supabase SQL Editor AFTER migrations 01-16.
+-- Run in Supabase SQL Editor AFTER migrations 01-17.
 -- This script makes no schema or data changes. It raises an exception on failure.
 
 DO $$
@@ -53,7 +53,7 @@ BEGIN
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'tasks'
-      AND policyname = 'tasks_worker_update_own' AND cmd = 'UPDATE'
+      AND policyname = 'tasks_staff_or_assigned_worker_update' AND cmd = 'UPDATE'
   ) OR NOT EXISTS (
     SELECT 1 FROM pg_policies
     WHERE schemaname = 'public' AND tablename = 'tasks'
