@@ -848,9 +848,7 @@ export default function HomePage() {
             <div className="lg:col-span-2 space-y-4">
               <Logo size="md" />
               <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-                <strong>UP Web Tech Private Digital Solutions</strong> is Uttar Pradesh&apos;s premier web
-                engineering agency. We build, host, and scale modern web platforms, e-commerce stores, and
-                custom business operating systems.
+                <strong>UP Web Tech</strong> helps clients plan and deliver websites, apps, creator graphics, and video content through a clear project workflow.
               </p>
               <p className="max-w-sm text-xs leading-relaxed text-slate-400">Digital services and a secure project workspace for clients, creators, and businesses. Share a brief to discuss the right scope for your project.</p>
             </div>
